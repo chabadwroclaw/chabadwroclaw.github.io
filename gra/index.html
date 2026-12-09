@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Powiedz to inaczej — gra słowna</title>
+<style>
+:root{--navy:#12264a;--navy2:#1b3a6e;--gold:#d9a441;--gold2:#f2c96b;--bg:#0d1b36;--card:#ffffff;--ink:#16233f;--mut:#6b7a99;--good:#1f9d63;--bad:#d64545;--skip:#e08a1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#16294f);color:#fff;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:26px;margin:10px 0 2px;text-align:center;color:var(--gold2)}
+.sub{text-align:center;color:#b9c6e4;font-size:14px;margin:0 0 16px}
+.panel{background:var(--card);color:var(--ink);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+input,select{width:100%;padding:13px;border:2px solid #d7deee;border-radius:10px;font-size:17px;background:#f7f9ff;color:var(--ink)}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700;cursor:pointer;width:100%}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a05}
+.btn-navy{background:var(--navy2);color:#fff}
+.btn-light{background:#eef2fb;color:var(--navy)}
+.btn-good{background:var(--good);color:#fff}
+.btn-bad{background:var(--bad);color:#fff}
+.btn-skip{background:var(--skip);color:#fff}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.code-big{font-size:44px;letter-spacing:8px;text-align:center;font-weight:800;color:var(--navy)}
+.team{border-radius:12px;padding:10px;margin:8px 0}
+.team.a{background:#eaf1ff}.team.b{background:#fff3df}
+.team h3{margin:0 0 6px;font-size:15px}
+.chip{display:inline-block;background:#fff;border:2px solid #ccd6ee;border-radius:999px;padding:5px 11px;margin:3px 2px;font-size:15px}
+.chip.me{border-color:var(--gold);font-weight:700}
+.chip.host::after{content:" ★";color:var(--gold)}
+.hint{font-size:13px;color:var(--mut);text-align:center}
+.timerbar{height:14px;background:#22345e;border-radius:8px;overflow:hidden;margin:10px 0}
+.timerfill{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));transition:width .2s linear}
+.timernum{text-align:center;font-size:40px;font-weight:800}
+.word{font-size:34px;font-weight:800;text-align:center;padding:26px 10px;color:var(--navy);line-height:1.25}
+.wordmeta{text-align:center;color:var(--mut);font-size:13px;margin-top:-14px;padding-bottom:8px}
+.board{margin:6px 0}
+.lane{display:flex;align-items:center;gap:6px;margin:6px 0}
+.lane .tname{width:86px;font-size:13px;font-weight:700}
+.track{flex:1;height:16px;background:#22345e;border-radius:8px;position:relative}
+.pawn{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:var(--gold2);border:2px solid #fff;transition:left .5s}
+.score{font-size:15px;font-weight:800;width:52px;text-align:right}
+.review-item{padding:8px 10px;border-bottom:1px solid #e6ebf7;font-size:15px}
+.review-item b{color:var(--navy)}
+.review-item span{color:var(--mut)}
+.tag{float:right;font-weight:700}
+.tag.g{color:var(--good)}.tag.s{color:var(--skip)}.tag.m{color:var(--bad)}
+.banner{text-align:center;font-size:20px;font-weight:800;padding:10px;color:var(--navy)}
+.hidden{display:none!important}
+.status{text-align:center;font-size:13px;color:#b9c6e4;margin-top:8px}
+.rules{font-size:14.5px;line-height:1.55;color:var(--ink)}
+.rules b{color:var(--navy)}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Powiedz to inaczej</h1>
+<p class="sub">Gra słowna o tematyce żydowskiej — opisuj, zgaduj, wygrywaj!</p>
+
+<!-- HOME -->
+<div id="scr-home">
+  <div class="panel">
+    <button class="btn-gold" id="btn-create">Utwórz pokój (kilka telefonów)</button>
+    <label for="join-name">Twoje imię</label>
+    <input id="join-name" maxlength="20" placeholder="np. Anna">
+    <label for="join-code">Kod pokoju</label>
+    <input id="join-code" inputmode="numeric" maxlength="6" placeholder="6 cyfr">
+    <div style="height:10px"></div>
+    <button class="btn-navy" id="btn-join">Dołącz do pokoju</button>
+    <div class="status" id="home-status"></div>
+  </div>
+  <div class="panel">
+    <button class="btn-light" id="btn-solo">Gra na jednym telefonie (podawany z ręki do ręki)</button>
+  </div>
+  <div class="panel rules">
+    <details><summary>Zasady gry</summary>
+    <p><b>Cel:</b> dwie drużyny ścigają się pionkami po planszy. Wygrywa drużyna, która pierwsza dojdzie do końca.</p>
+    <p><b>Tura:</b> jedna osoba z drużyny („tłumacz”) widzi kartę z 8 hasłami — tylko ona! Opisuje hasła własnymi słowami, <b>nie wolno</b> powiedzieć samego hasła ani jego części. Drużyna zgaduje głośno przy stole.</p>
+    <p><b>Punkty:</b> zgadnięte hasło +1, pominięcie −1, błąd (powiedzenie hasła) −1. Tłumacz przechodzi przez wszystkie hasła z karty, potem dostaje nową kartę — aż skończy się czas (60 sekund).</p>
+    <p><b>Kradzież:</b> gdy czas się skończy w połowie hasła, karta znika, a obie drużyny mogą zgadnąć ostatnie hasło. Pierwsza, która zgadnie, dostaje +1.</p>
+    <p><b>Po turze</b> pionek drużyny przesuwa się o zdobyte punkty, a gra pokazuje listę haseł z wyjaśnieniami — można się przy okazji nauczyć czegoś nowego.</p>
+    <p><b>Poziomy:</b> Podstawowy — głównie znane słowa codzienne i najprostsze pojęcia żydowskie. Średni — więcej pojęć żydowskich. Zaawansowany i Pełny — tylko pojęcia żydowskie. Rodzinny — proste hasła dla dzieci, bez kar.</p>
+    </details>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div id="scr-lobby" class="hidden">
+  <div class="panel">
+    <div class="hint">Kod pokoju — podaj go graczom:</div>
+    <div class="code-big" id="lobby-code"></div>
+    <div class="hint">Każdy gracz otwiera tę stronę na swoim telefonie i wpisuje kod.</div>
+  </div>
+  <div class="panel">
+    <div class="team a"><h3>Drużyna A (niebieska)</h3><div id="team-a"></div></div>
+    <div class="team b"><h3>Drużyna B (złota)</h3><div id="team-b"></div></div>
+    <button class="btn-light" id="btn-switch">Zmień moją drużynę</button>
+    <div id="host-controls">
+      <label for="sel-level">Poziom gry</label>
+      <select id="sel-level">
+        <option value="basic">Podstawowy (ok. 30% pojęć żydowskich)</option>
+        <option value="medium">Średni (ok. 60% pojęć żydowskich)</option>
+        <option value="advanced">Zaawansowany (tylko żydowskie, trudniejsze)</option>
+        <option value="full">Pełny (tylko żydowskie, wszystkie trudności)</option>
+        <option value="family">Rodzinny — dzieci (bez kar)</option>
+      </select>
+      <label for="sel-board">Długość planszy</label>
+      <select id="sel-board"><option value="30">30 pól</option><option value="45">45 pól (dłuższa gra)</option><option value="20">20 pól (szybka gra)</option></select>
+      <div style="height:10px"></div>
+      <button class="btn-gold" id="btn-start">Rozpocznij grę</button>
+      <div class="hint" id="lobby-hint">Potrzebne są co najmniej 2 osoby w każdej drużynie.</div>
+    </div>
+    <div class="hint" id="lobby-wait">Czekamy, aż gospodarz rozpocznie grę…</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="scr-game" class="hidden">
+  <div class="panel board">
+    <div class="lane"><div class="tname">Drużyna A</div><div class="track"><div class="pawn" id="pawn-a"></div></div><div class="score" id="score-a">0</div></div>
+    <div class="lane"><div class="tname">Drużyna B</div><div class="track"><div class="pawn" id="pawn-b"></div></div><div class="score" id="score-b">0</div></div>
+    <div class="hint" id="turn-info"></div>
+  </div>
+
+  <div class="panel" id="phase-ready">
+    <div class="banner" id="ready-text"></div>
+    <button class="btn-gold hidden" id="btn-reveal">Jestem gotowy — pokaż kartę i start!</button>
+    <div class="hint" id="ready-hint"></div>
+  </div>
+
+  <div class="panel hidden" id="phase-play">
+    <div class="timernum" id="timer-num">60</div>
+    <div class="timerbar"><div class="timerfill" id="timer-fill" style="width:100%"></div></div>
+    <div id="explainer-ui">
+      <div class="word" id="cur-word"></div>
+      <div class="wordmeta" id="word-meta"></div>
+      <div class="row">
+        <button class="btn-good" id="btn-got">Zgadnięte ✓</button>
+        <button class="btn-skip" id="btn-skip">Pomiń</button>
+        <button class="btn-bad" id="btn-mistake">Błąd ✗</button>
+      </div>
+      <div class="hint" id="play-score"></div>
+    </div>
+    <div id="watcher-ui" class="hidden">
+      <div class="banner" id="watch-text"></div>
+      <div class="hint">Słuchaj opisu i zgaduj głośno przy stole!</div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="phase-steal">
+    <div class="banner">Koniec czasu! Kradzież ostatniego hasła!</div>
+    <div class="timernum" id="steal-num">20</div>
+    <p class="hint">Obie drużyny mogą zgadnąć ostatnie hasło. Kto zgadnie — naciska przycisk swojej drużyny. Pierwsza drużyna dostaje +1.</p>
+    <button class="btn-gold" id="btn-steal">Zgadliśmy!</button>
+    <div style="height:8px"></div>
+    <button class="btn-light hidden" id="btn-steal-none">Nikt nie zgadł</button>
+  </div>
+
+  <div class="panel hidden" id="phase-review">
+    <div class="banner" id="review-title">Poznaj słowa</div>
+    <div id="review-list"></div>
+    <div style="height:10px"></div>
+    <button class="btn-navy hidden" id="btn-next">Następna tura</button>
+    <div class="hint" id="review-hint"></div>
+  </div>
+
+  <div class="panel hidden" id="phase-end">
+    <div class="banner" id="end-text"></div>
+    <button class="btn-gold hidden" id="btn-again">Zagraj jeszcze raz</button>
+  </div>
+  <div class="status" id="game-status"></div>
+</div>
+</div>
+
+<script>
+"use strict";
+const DATA = {"jewish": [{"w": "Chanuka", "g": "ośmiodniowe święto świateł zimą", "d": 1, "c": "Szabat i święta"}, {"w": "Sukot", "g": "jesienne święto szałasów i zbiorów", "d": 1, "c": "Szabat i święta"}, {"w": "kidusz", "g": "błogosławieństwo nad winem rozpoczynające szabat", "d": 2, "c": "Szabat i święta"}, {"w": "świece chanukowe", "g": "świece zapalane przez osiem dni Chanuki", "d": 2, "c": "Szabat i święta"}, {"w": "grzechotka", "g": "hałaśliwa zabawka zagłuszająca Hamana w Purim", "d": 3, "c": "Szabat i święta"}, {"w": "Lag ba-Omer", "g": "radosne święto ognisk wiosną", "d": 4, "c": "Szabat i święta"}, {"w": "świeca hawdalowa", "g": "pleciona świeca kończąca szabat wieczorem", "d": 4, "c": "Szabat i święta"}, {"w": "szamasz", "g": "świeca pomocnicza zapalająca świece chanukowe", "d": 5, "c": "Szabat i święta"}, {"w": "Jom Kipur", "g": "Dzień Pojednania najważniejszy post roku", "d": 1, "c": "Szabat i święta"}, {"w": "szabat", "g": "siódmy dzień tygodnia dzień odpoczynku", "d": 1, "c": "Szabat i święta"}, {"w": "ognisko", "g": "ogień rozpalany w Lag ba-Omer", "d": 2, "c": "Szabat i święta"}, {"w": "świece szabatowe", "g": "świece zapalane przed rozpoczęciem szabatu", "d": 2, "c": "Szabat i święta"}, {"w": "hawdala", "g": "ceremonia kończąca szabat i święta", "d": 3, "c": "Szabat i święta"}, {"w": "Megila", "g": "zwój Księgi Estery czytany w Purim", "d": 4, "c": "Szabat i święta"}, {"w": "Post Estery", "g": "post przed świętem Purim wiosną", "d": 5, "c": "Szabat i święta"}, {"w": "szukanie chamecu", "g": "wieczorne szukanie zakwasu przed Pesach", "d": 5, "c": "Szabat i święta"}, {"w": "Pesach", "g": "wiosenne święto wyjścia z Egiptu", "d": 1, "c": "Szabat i święta"}, {"w": "Szawuot", "g": "święto nadania Tory i pierwocin", "d": 2, "c": "Szabat i święta"}, {"w": "przebranie", "g": "strój karnawałowy noszony w Purim", "d": 2, "c": "Szabat i święta"}, {"w": "Simchat Tora", "g": "radosne święto zakończenia czytania Tory", "d": 3, "c": "Szabat i święta"}, {"w": "lulaw", "g": "gałąź palmy na święto Sukot", "d": 3, "c": "Szabat i święta"}, {"w": "Tu bi-Szwat", "g": "Nowy Rok drzew zimą", "d": 4, "c": "Szabat i święta"}, {"w": "hakafot", "g": "procesje z Torą w Simchat Tora", "d": 5, "c": "Szabat i święta"}, {"w": "taszlich", "g": "rzucanie okruchów do wody w Nowy Rok", "d": 5, "c": "Szabat i święta"}, {"w": "Purim", "g": "radosne święto ocalenia z Księgi Estery", "d": 1, "c": "Szabat i święta"}, {"w": "chanukija", "g": "dziewięcioramienny świecznik na Chanukę", "d": 2, "c": "Szabat i święta"}, {"w": "seder", "g": "uroczysta kolacja na początku Pesach", "d": 2, "c": "Szabat i święta"}, {"w": "cud Chanuki", "g": "cud oliwy płonącej osiem dni", "d": 3, "c": "Szabat i święta"}, {"w": "pieniądze chanukowe", "g": "pieniądze dawane dzieciom na Chanukę", "d": 3, "c": "Szabat i święta"}, {"w": "cztery gatunki", "g": "etrog lulaw hadas i arawa", "d": 4, "c": "Szabat i święta"}, {"w": "miszloach manot", "g": "purimowe paczki z jedzeniem dla przyjaciół", "d": 5, "c": "Szabat i święta"}, {"w": "święta pielgrzymie", "g": "Pesach Szawuot i Sukot razem", "d": 6, "c": "Szabat i święta"}, {"w": "Rosz Haszana", "g": "żydowski Nowy Rok jesienią", "d": 1, "c": "Szabat i święta"}, {"w": "drejdel", "g": "bączek chanukowy z hebrajskimi literami", "d": 2, "c": "Szabat i święta"}, {"w": "suka", "g": "szałas budowany na święto Sukot", "d": 2, "c": "Szabat i święta"}, {"w": "etrog", "g": "cytrus używany podczas święta Sukot", "d": 3, "c": "Szabat i święta"}, {"w": "uczta purimowa", "g": "świąteczny posiłek w dzień Purim", "d": 3, "c": "Szabat i święta"}, {"w": "wonności", "g": "pachnące przyprawy wąchane podczas hawdali", "d": 4, "c": "Szabat i święta"}, {"w": "palenie chamecu", "g": "niszczenie zakwasu przed świętem Pesach", "d": 5, "c": "Szabat i święta"}, {"w": "bar micwa", "g": "uroczystość pełnoletności religijnej chłopca", "d": 2, "c": "Dom i rodzina"}, {"w": "mezuza", "g": "zwitek z Torą na framudze drzwi", "d": 2, "c": "Dom i rodzina"}, {"w": "świeczniki", "g": "ozdobne podstawki pod świece szabatowe", "d": 2, "c": "Dom i rodzina"}, {"w": "puszka cedaki", "g": "pojemnik na datki dla potrzebujących", "d": 3, "c": "Dom i rodzina"}, {"w": "mohel", "g": "osoba wykonująca rytualne obrzezanie chłopców", "d": 5, "c": "Dom i rodzina"}, {"w": "bat micwa", "g": "uroczystość pełnoletności religijnej dziewczynki", "d": 2, "c": "Dom i rodzina"}, {"w": "obrzezanie", "g": "rytualne obrzezanie chłopca ósmego dnia", "d": 2, "c": "Dom i rodzina"}, {"w": "kielich kiduszowy", "g": "ozdobny kubek do wina kiduszowego", "d": 3, "c": "Dom i rodzina"}, {"w": "świeca żałobna", "g": "świeca zapalana ku pamięci zmarłych", "d": 3, "c": "Dom i rodzina"}, {"w": "modlitwa", "g": "rozmowa z Bogiem słowami modlitw", "d": 1, "c": "Synagoga i modlitwa"}, {"w": "zwój Tory", "g": "ręcznie pisany zwój Pięcioksięgu Mojżesza", "d": 2, "c": "Synagoga i modlitwa"}, {"w": "talit", "g": "szal modlitewny z frędzlami cicit", "d": 3, "c": "Synagoga i modlitwa"}, {"w": "dmuchanie szofaru", "g": "dźwięk rogu baraniego w Rosz Haszana", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "Amida", "g": "główna modlitwa stojąca osiemnaście błogosławieństw", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "birkat ha-mazon", "g": "błogosławieństwo po posiłku z chlebem", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "parochet", "g": "zasłona przed szafą ze zwojami Tory", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "gelila", "g": "zwijanie i ubieranie zwoju Tory", "d": 6, "c": "Synagoga i modlitwa"}, {"w": "synagoga", "g": "miejsce modlitwy i spotkań Żydów", "d": 1, "c": "Synagoga i modlitwa"}, {"w": "Szma", "g": "najważniejsza modlitwa Słuchaj Izraelu", "d": 3, "c": "Synagoga i modlitwa"}, {"w": "tefilin", "g": "skórzane pudełka z Torą zakładane do modlitwy", "d": 3, "c": "Synagoga i modlitwa"}, {"w": "kadisz", "g": "modlitwa żałobników za zmarłych bliskich", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "Kol Nidre", "g": "modlitwa rozpoczynająca Jom Kipur wieczorem", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "galeria kobiet", "g": "miejsce kobiet w tradycyjnej synagodze", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "Neila", "g": "zamykająca modlitwa Jom Kipur o zachodzie", "d": 6, "c": "Synagoga i modlitwa"}, {"w": "hagbaa", "g": "podniesienie zwoju Tory przed zgromadzonymi", "d": 6, "c": "Synagoga i modlitwa"}, {"w": "sidur", "g": "modlitewnik z codziennymi modlitwami żydowskimi", "d": 2, "c": "Synagoga i modlitwa"}, {"w": "błogosławieństwa", "g": "krótkie modlitwy dziękczynne przed jedzeniem", "d": 3, "c": "Synagoga i modlitwa"}, {"w": "aron ha-kodesz", "g": "szafa ołtarzowa ze zwojami Tory", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "minjan", "g": "dziesięciu Żydów potrzebnych do modlitwy", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "Mode Ani", "g": "poranna modlitwa dziękczynna po przebudzeniu", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "haftara", "g": "czytanie prorockie po czytaniu Tory", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "szofar", "g": "róg barani dmuchany w Rosz Haszana", "d": 2, "c": "Synagoga i modlitwa"}, {"w": "kantor", "g": "osoba prowadząca śpiewane modlitwy w synagodze", "d": 3, "c": "Synagoga i modlitwa"}, {"w": "bima", "g": "podwyższenie do czytania Tory w synagodze", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "parsza", "g": "tygodniowy fragment Tory czytany w szabat", "d": 4, "c": "Synagoga i modlitwa"}, {"w": "alija", "g": "wywołanie do czytania Tory w synagodze", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "machzor", "g": "modlitewnik na święta i Dni Grozy", "d": 5, "c": "Synagoga i modlitwa"}, {"w": "chałka", "g": "pleciony chleb jedzony w szabat", "d": 1, "c": "Jedzenie i koszerność"}, {"w": "maca", "g": "płaski chleb jedzony w Pesach", "d": 1, "c": "Jedzenie i koszerność"}, {"w": "miodowe jabłko", "g": "słodki symbol dobrego Nowego Roku", "d": 2, "c": "Jedzenie i koszerność"}, {"w": "hamantasze", "g": "trójkątne ciastka purimowe z nadzieniem", "d": 3, "c": "Jedzenie i koszerność"}, {"w": "talerz sederowy", "g": "talerz z symbolicznymi potrawami sederu", "d": 3, "c": "Jedzenie i koszerność"}, {"w": "cztery kielichy", "g": "cztery kubki wina podczas sederu", "d": 4, "c": "Jedzenie i koszerność"}, {"w": "maror", "g": "gorzkie zioła jedzone podczas sederu", "d": 4, "c": "Jedzenie i koszerność"}, {"w": "szochet", "g": "rzezak rytualny przygotowujący koszerne mięso", "d": 5, "c": "Jedzenie i koszerność"}, {"w": "koszerny", "g": "zgodny z żydowskimi zasadami jedzenia", "d": 1, "c": "Jedzenie i koszerność"}, {"w": "granat", "g": "owoc symbolizujący liczne zasługi i przykazania", "d": 2, "c": "Jedzenie i koszerność"}, {"w": "pączek chanukowy", "g": "słodki pączek jedzony na Chanukę", "d": 2, "c": "Jedzenie i koszerność"}, {"w": "latkes", "g": "placki ziemniaczane smażone na Chanukę", "d": 3, "c": "Jedzenie i koszerność"}, {"w": "afikoman", "g": "kawałek macy jedzony na końcu sederu", "d": 4, "c": "Jedzenie i koszerność"}, {"w": "głowa ryby", "g": "symbol bycia głową w Nowy Rok", "d": 4, "c": "Jedzenie i koszerność"}, {"w": "Izrael", "g": "państwo żydowskie nad Morzem Śródziemnym", "d": 1, "c": "Historia i miejsca"}, {"w": "Exodus", "g": "wyjście Żydów z egipskiej niewoli", "d": 2, "c": "Historia i miejsca"}, {"w": "góra Synaj", "g": "góra nadania Tory Mojżeszowi", "d": 3, "c": "Historia i miejsca"}, {"w": "złoty cielec", "g": "bożek zrobiony przez Izraelitów na pustyni", "d": 3, "c": "Historia i miejsca"}, {"w": "ołtarz", "g": "miejsce składania ofiar w Świątyni", "d": 4, "c": "Historia i miejsca"}, {"w": "śmierć pierworodnych", "g": "ostatnia plaga egipska przed Wyjściem", "d": 4, "c": "Historia i miejsca"}, {"w": "menora świątynna", "g": "siedmioramienny świecznik ze Świątyni jerozolimskiej", "d": 5, "c": "Historia i miejsca"}, {"w": "Hasmoneusze", "g": "żydowski ród kapłański z czasów Chanuki", "d": 6, "c": "Historia i miejsca"}, {"w": "Jerozolima", "g": "święte miasto Żydów stolica Izraela", "d": 1, "c": "Historia i miejsca"}, {"w": "arka Noego", "g": "łódź ratująca Noego przed potopem", "d": 2, "c": "Historia i miejsca"}, {"w": "krew", "g": "pierwsza plaga egipska zamiana wody", "d": 3, "c": "Historia i miejsca"}, {"w": "żaba", "g": "plaga żab w starożytnym Egipcie", "d": 3, "c": "Historia i miejsca"}, {"w": "plemiona Izraela", "g": "dwanaście plemion potomków Jakuba", "d": 4, "c": "Historia i miejsca"}, {"w": "770", "g": "słynny adres domu Chabadu w Brooklynie", "d": 5, "c": "Historia i miejsca"}, {"w": "przybytek", "g": "przenośna świątynia Izraelitów na pustyni", "d": 5, "c": "Historia i miejsca"}, {"w": "dynastia Hasmoneuszy", "g": "ród kapłanów rządzący po powstaniu machabejskim", "d": 7, "c": "Historia i miejsca"}, {"w": "Morze Martwe", "g": "słone morze między Izraelem a Jordanią", "d": 1, "c": "Historia i miejsca"}, {"w": "Świątynia", "g": "dawna świątynia żydowska w Jerozolimie", "d": 2, "c": "Historia i miejsca"}, {"w": "szarańcza", "g": "plaga szarańczy niszczącej egipskie plony", "d": 3, "c": "Historia i miejsca"}, {"w": "Druga Świątynia", "g": "świątynia odbudowana po powrocie z Babilonu", "d": 4, "c": "Historia i miejsca"}, {"w": "przejście morza", "g": "przejście Izraelitów przez Morze Czerwone", "d": 4, "c": "Historia i miejsca"}, {"w": "Ściana Płaczu", "g": "zachodni mur dawnej Świątyni w Jerozolimie", "d": 1, "c": "Historia i miejsca"}, {"w": "dziesięć plag", "g": "kary zesłane na Egipt przed Wyjściem", "d": 3, "c": "Historia i miejsca"}, {"w": "wieża Babel", "g": "biblijna wieża pomieszania języków ludzi", "d": 3, "c": "Historia i miejsca"}, {"w": "Wzgórze Świątynne", "g": "wzgórze dawnej Świątyni w Jerozolimie", "d": 4, "c": "Historia i miejsca"}, {"w": "wszy", "g": "plaga wszy w starożytnym Egipcie", "d": 4, "c": "Historia i miejsca"}, {"w": "Abraham", "g": "praojciec Żydów pierwszy patriarcha biblijny", "d": 1, "c": "Ludzie i postacie"}, {"w": "Goliat", "g": "olbrzym pokonany przez młodego Dawida", "d": 2, "c": "Ludzie i postacie"}, {"w": "Haman", "g": "złoczyńca z Księgi Estery w Purim", "d": 3, "c": "Ludzie i postacie"}, {"w": "chasyd", "g": "wyznawca chasydyzmu pobożny Żyd", "d": 3, "c": "Ludzie i postacie"}, {"w": "Rebe lubawicki", "g": "Menachem Mendel Schneerson przywódca Chabadu", "d": 4, "c": "Ludzie i postacie"}, {"w": "Antioch", "g": "grecki król prześladujący Żydów w Chanuce", "d": 5, "c": "Ludzie i postacie"}, {"w": "lewici", "g": "plemię pomagające kapłanom w Świątyni", "d": 5, "c": "Ludzie i postacie"}, {"w": "Beszt", "g": "założyciel chasydyzmu w XVIII wieku", "d": 7, "c": "Ludzie i postacie"}, {"w": "Mojżesz", "g": "prorok wyprowadził Żydów z Egiptu", "d": 1, "c": "Ludzie i postacie"}, {"w": "król Dawid", "g": "biblijny król Izraela autor psalmów", "d": 2, "c": "Ludzie i postacie"}, {"w": "Mordechaj", "g": "wuj Estery bohater historii purimowej", "d": 3, "c": "Ludzie i postacie"}, {"w": "rabi", "g": "tytuł nauczyciela i mistrza Tory", "d": 3, "c": "Ludzie i postacie"}, {"w": "arcykapłan", "g": "najwyższy kapłan dawnej Świątyni jerozolimskiej", "d": 4, "c": "Ludzie i postacie"}, {"w": "Bar Kochba", "g": "przywódca powstania przeciw Rzymianom", "d": 5, "c": "Ludzie i postacie"}, {"w": "szliach", "g": "wysłannik Chabadu prowadzący dom żydowski", "d": 5, "c": "Ludzie i postacie"}, {"w": "Alter Rebe", "g": "założyciel chasydyzmu Chabad autor Tanii", "d": 8, "c": "Ludzie i postacie"}, {"w": "faraon", "g": "władca starożytnego Egiptu z Biblii", "d": 1, "c": "Ludzie i postacie"}, {"w": "król Salomon", "g": "syn Dawida budowniczy pierwszej Świątyni", "d": 2, "c": "Ludzie i postacie"}, {"w": "Rebe", "g": "przywódca duchowy wspólnoty chasydzkiej", "d": 3, "c": "Ludzie i postacie"}, {"w": "Juda Machabeusz", "g": "przywódca powstania przeciw Grekom w Chanuce", "d": 4, "c": "Ludzie i postacie"}, {"w": "kapłani", "g": "potomkowie Aarona służący w Świątyni", "d": 4, "c": "Ludzie i postacie"}, {"w": "Matatiasz", "g": "kapłan rozpoczynający powstanie machabejskie", "d": 5, "c": "Ludzie i postacie"}, {"w": "wąż Edenu", "g": "wąż kusiciel z ogrodu Eden", "d": 5, "c": "Ludzie i postacie"}, {"w": "Magid z Międzyrzecza", "g": "uczeń Beszta wielki nauczyciel chasydyzmu", "d": 8, "c": "Ludzie i postacie"}, {"w": "rabin", "g": "nauczyciel i przywódca religijny Żydów", "d": 1, "c": "Ludzie i postacie"}, {"w": "królowa Estera", "g": "żydowska królowa Persji z Biblii", "d": 2, "c": "Ludzie i postacie"}, {"w": "Samson", "g": "biblijny silacz o długich włosach", "d": 3, "c": "Ludzie i postacie"}, {"w": "Mordechaj i Estera", "g": "bohaterowie purimowej historii ocalenia Żydów", "d": 4, "c": "Ludzie i postacie"}, {"w": "Achaszwerosz", "g": "król perski z Księgi Estery", "d": 5, "c": "Ludzie i postacie"}, {"w": "admor", "g": "tytuł przywódcy wspólnoty chasydzkiej", "d": 5, "c": "Ludzie i postacie"}, {"w": "Raszbi", "g": "mędrzec z II wieku autor Zoharu", "d": 6, "c": "Ludzie i postacie"}, {"w": "Tora", "g": "Pięcioksiąg Mojżesza najważniejsza księga Żydów", "d": 1, "c": "Słowa i pojęcia"}, {"w": "Dziesięć Przykazań", "g": "przykazania dane Mojżeszowi na Synaju", "d": 2, "c": "Słowa i pojęcia"}, {"w": "ogród Eden", "g": "raj miejsce pierwszych ludzi biblijnych", "d": 2, "c": "Słowa i pojęcia"}, {"w": "Hagada", "g": "opowieść o wyjściu z Egiptu", "d": 3, "c": "Słowa i pojęcia"}, {"w": "chasydyzm", "g": "żydowski ruch pobożności i radości", "d": 3, "c": "Słowa i pojęcia"}, {"w": "Gehenna", "g": "miejsce kary po śmierci w Biblii", "d": 4, "c": "Słowa i pojęcia"}, {"w": "midrasz", "g": "dawne komentarze i opowieści do Tory", "d": 5, "c": "Słowa i pojęcia"}, {"w": "Tania", "g": "główna księga chasydyzmu Chabad", "d": 6, "c": "Słowa i pojęcia"}, {"w": "gwiazda Dawida", "g": "sześcioramienna gwiazda symbol judaizmu", "d": 1, "c": "Słowa i pojęcia"}, {"w": "Mesjasz", "g": "oczekiwany wybawiciel narodu żydowskiego", "d": 2, "c": "Słowa i pojęcia"}, {"w": "Arka Przymierza", "g": "skrzynia z tablicami Dziesięciorga Przykazań", "d": 3, "c": "Słowa i pojęcia"}, {"w": "Księga Estery", "g": "biblijna księga o królowej Esterze", "d": 3, "c": "Słowa i pojęcia"}, {"w": "moneta dobroczynna", "g": "pieniądz dawany potrzebującym na cedakę", "d": 3, "c": "Słowa i pojęcia"}, {"w": "przymierze", "g": "umowa Boga z narodem żydowskim", "d": 4, "c": "Słowa i pojęcia"}, {"w": "menora", "g": "siedmioramienny świecznik symbol judaizmu", "d": 1, "c": "Słowa i pojęcia"}, {"w": "cedaka", "g": "dobroczynność dawanie pomocy potrzebującym ludziom", "d": 2, "c": "Słowa i pojęcia"}, {"w": "Chumasz", "g": "Pięcioksiąg w formie książki do nauki", "d": 3, "c": "Słowa i pojęcia"}, {"w": "Tanach", "g": "Biblia hebrajska Tora Prorocy i Pisma", "d": 3, "c": "Słowa i pojęcia"}, {"w": "tablice Przymierza", "g": "kamienne tablice z Dziesięciorgiem Przykazań", "d": 3, "c": "Słowa i pojęcia"}, {"w": "teszuba", "g": "pokuta powrót do Boga i dobra", "d": 4, "c": "Słowa i pojęcia"}, {"w": "broda", "g": "zarost noszony przez pobożnych Żydów", "d": 1, "c": "Życie codzienne"}, {"w": "nakrycie głowy", "g": "czapka lub chusta noszona z pobożności", "d": 3, "c": "Życie codzienne"}, {"w": "cicit", "g": "frędzle na rogach szala modlitewnego", "d": 4, "c": "Życie codzienne"}, {"w": "mycie rąk", "g": "rytualne obmycie rąk przed chlebem", "d": 4, "c": "Życie codzienne"}, {"w": "kittel", "g": "biała szata noszona przy modlitwie", "d": 5, "c": "Życie codzienne"}, {"w": "sztrajmł", "g": "futrzana czapka chasydów na szabat", "d": 5, "c": "Życie codzienne"}, {"w": "farbrengen", "g": "chasydzkie spotkanie z nauką i śpiewem", "d": 6, "c": "Życie codzienne"}, {"w": "majim acharonim", "g": "rytualne obmycie palców po posiłku", "d": 7, "c": "Życie codzienne"}, {"w": "jarmułka", "g": "małe nakrycie głowy noszone przez Żydów", "d": 1, "c": "Życie codzienne"}, {"w": "pejsy", "g": "długie pasma włosów przy uszach", "d": 3, "c": "Życie codzienne"}, {"w": "dom Chabadu", "g": "żydowskie centrum wspólnoty Chabad Lubawicz", "d": 4, "c": "Życie codzienne"}, {"w": "mykwa", "g": "rytualna łaźnia do oczyszczenia wodą", "d": 4, "c": "Życie codzienne"}, {"w": "rabinat", "g": "urząd i władza rabinów w gminie", "d": 5, "c": "Życie codzienne"}, {"w": "sąd rabiniczny", "g": "żydowski sąd religijny rozstrzygający spory", "d": 5, "c": "Życie codzienne"}, {"w": "gartel", "g": "pas noszony do modlitwy przez chasydów", "d": 6, "c": "Życie codzienne"}], "general": [{"w": "kot", "d": 1}, {"w": "pies", "d": 1}, {"w": "koń", "d": 1}, {"w": "krowa", "d": 1}, {"w": "świnia", "d": 1}, {"w": "kura", "d": 1}, {"w": "kaczka", "d": 1}, {"w": "ryba", "d": 1}, {"w": "ptak", "d": 1}, {"w": "mysz", "d": 1}, {"w": "słoń", "d": 1}, {"w": "lew", "d": 1}, {"w": "niedźwiedź", "d": 1}, {"w": "wilk", "d": 1}, {"w": "zając", "d": 1}, {"w": "chleb", "d": 1}, {"w": "mleko", "d": 1}, {"w": "ser", "d": 1}, {"w": "jajko", "d": 1}, {"w": "masło", "d": 1}, {"w": "cukier", "d": 1}, {"w": "sól", "d": 1}, {"w": "jabłko", "d": 1}, {"w": "banan", "d": 1}, {"w": "ziemniak", "d": 1}, {"w": "pomidor", "d": 1}, {"w": "ogórek", "d": 1}, {"w": "makaron", "d": 1}, {"w": "zupa", "d": 1}, {"w": "czekolada", "d": 1}, {"w": "stół", "d": 1}, {"w": "krzesło", "d": 1}, {"w": "łóżko", "d": 1}, {"w": "drzwi", "d": 1}, {"w": "okno", "d": 1}, {"w": "lampa", "d": 1}, {"w": "telewizor", "d": 1}, {"w": "telefon", "d": 1}, {"w": "klucz", "d": 1}, {"w": "kubek", "d": 1}, {"w": "talerz", "d": 1}, {"w": "łyżka", "d": 1}, {"w": "widelec", "d": 1}, {"w": "nóż", "d": 1}, {"w": "zegar", "d": 1}, {"w": "lekarz", "d": 1}, {"w": "nauczyciel", "d": 1}, {"w": "policjant", "d": 1}, {"w": "strażak", "d": 1}, {"w": "kucharz", "d": 1}, {"w": "kierowca", "d": 1}, {"w": "rolnik", "d": 1}, {"w": "fryzjer", "d": 1}, {"w": "dentysta", "d": 1}, {"w": "pielęgniarka", "d": 1}, {"w": "listonosz", "d": 1}, {"w": "sprzedawca", "d": 1}, {"w": "szkoła", "d": 1}, {"w": "dom", "d": 1}, {"w": "sklep", "d": 1}, {"w": "szpital", "d": 1}, {"w": "park", "d": 1}, {"w": "plaża", "d": 1}, {"w": "miasto", "d": 1}, {"w": "wieś", "d": 1}, {"w": "lotnisko", "d": 1}, {"w": "dworzec", "d": 1}, {"w": "kino", "d": 1}, {"w": "biblioteka", "d": 1}, {"w": "słońce", "d": 1}, {"w": "deszcz", "d": 1}, {"w": "śnieg", "d": 1}, {"w": "wiatr", "d": 1}, {"w": "drzewo", "d": 1}, {"w": "kwiat", "d": 1}, {"w": "rzeka", "d": 1}, {"w": "morze", "d": 1}, {"w": "góra", "d": 1}, {"w": "las", "d": 1}, {"w": "chmura", "d": 1}, {"w": "księżyc", "d": 1}, {"w": "głowa", "d": 1}, {"w": "ręka", "d": 1}, {"w": "noga", "d": 1}, {"w": "oko", "d": 1}, {"w": "ucho", "d": 1}, {"w": "nos", "d": 1}, {"w": "usta", "d": 1}, {"w": "ząb", "d": 1}, {"w": "włosy", "d": 1}, {"w": "serce", "d": 1}, {"w": "brzuch", "d": 1}, {"w": "plecy", "d": 1}, {"w": "piłka", "d": 1}, {"w": "rower", "d": 1}, {"w": "gra", "d": 1}, {"w": "zabawka", "d": 1}, {"w": "lalka", "d": 1}, {"w": "balon", "d": 1}, {"w": "huśtawka", "d": 1}, {"w": "zjeżdżalnia", "d": 1}, {"w": "klocki", "d": 1}, {"w": "puzzle", "d": 1}, {"w": "piłka nożna", "d": 1}, {"w": "skakanka", "d": 1}, {"w": "samochód", "d": 1}, {"w": "pociąg", "d": 1}, {"w": "autobus", "d": 1}, {"w": "samolot", "d": 1}, {"w": "statek", "d": 1}, {"w": "tramwaj", "d": 1}, {"w": "motocykl", "d": 1}, {"w": "helikopter", "d": 1}, {"w": "łódka", "d": 1}, {"w": "taksówka", "d": 1}, {"w": "metro", "d": 1}, {"w": "ciężarówka", "d": 1}, {"w": "książka", "d": 1}, {"w": "zeszyt", "d": 1}, {"w": "ołówek", "d": 1}, {"w": "długopis", "d": 1}, {"w": "plecak", "d": 1}, {"w": "tablica", "d": 1}, {"w": "biurko", "d": 1}, {"w": "komputer", "d": 1}, {"w": "lekcja", "d": 1}, {"w": "praca", "d": 1}, {"w": "pieniądze", "d": 1}, {"w": "biuro", "d": 1}, {"w": "koszulka", "d": 1}, {"w": "spodnie", "d": 1}, {"w": "sukienka", "d": 1}, {"w": "buty", "d": 1}, {"w": "czapka", "d": 1}, {"w": "kurtka", "d": 1}, {"w": "płaszcz", "d": 1}, {"w": "rękawice", "d": 1}, {"w": "szalik", "d": 1}, {"w": "skarpetki", "d": 1}, {"w": "piżama", "d": 1}, {"w": "okulary", "d": 1}, {"w": "muzyka", "d": 1}, {"w": "piosenka", "d": 1}, {"w": "gitara", "d": 1}, {"w": "pianino", "d": 1}, {"w": "obraz", "d": 1}, {"w": "taniec", "d": 1}, {"w": "film", "d": 1}, {"w": "teatr", "d": 1}, {"w": "aparat", "d": 1}, {"w": "rysunek", "d": 1}, {"w": "jeść", "d": 1}, {"w": "pić", "d": 1}, {"w": "spać", "d": 1}, {"w": "czytać", "d": 1}, {"w": "pisać", "d": 1}, {"w": "biegać", "d": 1}, {"w": "skakać", "d": 1}, {"w": "pływać", "d": 1}, {"w": "śpiewać", "d": 1}, {"w": "tańczyć", "d": 1}, {"w": "gotować", "d": 1}, {"w": "sprzątać", "d": 1}, {"w": "grać", "d": 1}, {"w": "śmiać się", "d": 1}, {"w": "płakać", "d": 1}, {"w": "tygrys", "d": 2}, {"w": "żyrafa", "d": 2}, {"w": "małpa", "d": 2}, {"w": "pingwin", "d": 2}, {"w": "sowa", "d": 2}, {"w": "żaba", "d": 2}, {"w": "motyl", "d": 2}, {"w": "pszczoła", "d": 2}, {"w": "mrówka", "d": 2}, {"w": "pająk", "d": 2}, {"w": "żółw", "d": 2}, {"w": "krokodyl", "d": 2}, {"w": "zebra", "d": 2}, {"w": "hipopotam", "d": 2}, {"w": "kangur", "d": 2}, {"w": "pizza", "d": 2}, {"w": "hamburger", "d": 2}, {"w": "frytki", "d": 2}, {"w": "lody", "d": 2}, {"w": "ciasto", "d": 2}, {"w": "miód", "d": 2}, {"w": "dżem", "d": 2}, {"w": "ryż", "d": 2}, {"w": "kurczak", "d": 2}, {"w": "kiełbasa", "d": 2}, {"w": "szynka", "d": 2}, {"w": "marchewka", "d": 2}, {"w": "cebula", "d": 2}, {"w": "czosnek", "d": 2}, {"w": "truskawka", "d": 2}, {"w": "lodówka", "d": 2}, {"w": "pralka", "d": 2}, {"w": "odkurzacz", "d": 2}, {"w": "sofa", "d": 2}, {"w": "dywan", "d": 2}, {"w": "lustro", "d": 2}, {"w": "prysznic", "d": 2}, {"w": "wanna", "d": 2}, {"w": "ręcznik", "d": 2}, {"w": "szczoteczka", "d": 2}, {"w": "mydło", "d": 2}, {"w": "szampon", "d": 2}, {"w": "poduszka", "d": 2}, {"w": "koc", "d": 2}, {"w": "firanka", "d": 2}, {"w": "aktor", "d": 2}, {"w": "piosenkarz", "d": 2}, {"w": "malarz", "d": 2}, {"w": "pisarz", "d": 2}, {"w": "fotograf", "d": 2}, {"w": "mechanik", "d": 2}, {"w": "elektryk", "d": 2}, {"w": "hydraulik", "d": 2}, {"w": "ogrodnik", "d": 2}, {"w": "piekarz", "d": 2}, {"w": "kelner", "d": 2}, {"w": "pilot", "d": 2}, {"w": "restauracja", "d": 2}, {"w": "hotel", "d": 2}, {"w": "muzeum", "d": 2}, {"w": "apteka", "d": 2}, {"w": "poczta", "d": 2}, {"w": "bank", "d": 2}, {"w": "rynek", "d": 2}, {"w": "ulica", "d": 2}, {"w": "most", "d": 2}, {"w": "wyspa", "d": 2}, {"w": "zamek", "d": 2}, {"w": "zoo", "d": 2}, {"w": "burza", "d": 2}, {"w": "błyskawica", "d": 2}, {"w": "grzmot", "d": 2}, {"w": "tęcza", "d": 2}, {"w": "mgła", "d": 2}, {"w": "mróz", "d": 2}, {"w": "upał", "d": 2}, {"w": "jezioro", "d": 2}, {"w": "wodospad", "d": 2}, {"w": "pustynia", "d": 2}, {"w": "dżungla", "d": 2}, {"w": "wulkan", "d": 2}, {"w": "palec", "d": 2}, {"w": "kolano", "d": 2}, {"w": "łokieć", "d": 2}, {"w": "ramię", "d": 2}, {"w": "szyja", "d": 2}, {"w": "gardło", "d": 2}, {"w": "kaszel", "d": 2}, {"w": "gorączka", "d": 2}, {"w": "katar", "d": 2}, {"w": "ból głowy", "d": 2}, {"w": "lekarstwo", "d": 2}, {"w": "plaster", "d": 2}, {"w": "koszykówka", "d": 2}, {"w": "siatkówka", "d": 2}, {"w": "tenis", "d": 2}, {"w": "narty", "d": 2}, {"w": "łyżwy", "d": 2}, {"w": "pływanie", "d": 2}, {"w": "bieganie", "d": 2}, {"w": "boks", "d": 2}, {"w": "gimnastyka", "d": 2}, {"w": "szachy", "d": 2}, {"w": "karty", "d": 2}, {"w": "domino", "d": 2}, {"w": "traktor", "d": 2}, {"w": "żaglówka", "d": 2}, {"w": "kajak", "d": 2}, {"w": "prom", "d": 2}, {"w": "skuter", "d": 2}, {"w": "hulajnoga", "d": 2}, {"w": "wózek dziecięcy", "d": 2}, {"w": "przyczepa", "d": 2}, {"w": "furgonetka", "d": 2}, {"w": "limuzyna", "d": 2}, {"w": "kareta", "d": 2}, {"w": "gondola", "d": 2}, {"w": "matematyka", "d": 2}, {"w": "historia", "d": 2}, {"w": "geografia", "d": 2}, {"w": "chemia", "d": 2}, {"w": "fizyka", "d": 2}, {"w": "egzamin", "d": 2}, {"w": "ocena", "d": 2}, {"w": "wakacje", "d": 2}, {"w": "spotkanie", "d": 2}, {"w": "projekt", "d": 2}, {"w": "umowa", "d": 2}, {"w": "wynagrodzenie", "d": 2}, {"w": "garnitur", "d": 2}, {"w": "krawat", "d": 2}, {"w": "spódnica", "d": 2}, {"w": "bluzka", "d": 2}, {"w": "sweter", "d": 2}, {"w": "dżinsy", "d": 2}, {"w": "szorty", "d": 2}, {"w": "sandały", "d": 2}, {"w": "kozaki", "d": 2}, {"w": "kapelusz", "d": 2}, {"w": "pasek", "d": 2}, {"w": "torebka", "d": 2}, {"w": "skrzypce", "d": 2}, {"w": "trąbka", "d": 2}, {"w": "perkusja", "d": 2}, {"w": "flet", "d": 2}, {"w": "koncert", "d": 2}, {"w": "opera", "d": 2}, {"w": "balet", "d": 2}, {"w": "rzeźba", "d": 2}, {"w": "fotografia", "d": 2}, {"w": "komiks", "d": 2}, {"w": "malować", "d": 2}, {"w": "rysować", "d": 2}, {"w": "fotografować", "d": 2}, {"w": "podróżować", "d": 2}, {"w": "pracować", "d": 2}, {"w": "uczyć się", "d": 2}, {"w": "pomagać", "d": 2}, {"w": "kupować", "d": 2}, {"w": "sprzedawać", "d": 2}, {"w": "budować", "d": 2}, {"w": "naprawiać", "d": 2}, {"w": "sadzić", "d": 2}, {"w": "łowić ryby", "d": 2}, {"w": "jeździć", "d": 2}, {"w": "wspinać się", "d": 2}, {"w": "nurkować", "d": 2}, {"w": "jeleń", "d": 3}, {"w": "sarna", "d": 3}, {"w": "dzik", "d": 3}, {"w": "lis", "d": 3}, {"w": "borsuk", "d": 3}, {"w": "wiewiórka", "d": 3}, {"w": "jeż", "d": 3}, {"w": "nietoperz", "d": 3}, {"w": "delfin", "d": 3}, {"w": "rekin", "d": 3}, {"w": "wieloryb", "d": 3}, {"w": "ośmiornica", "d": 3}, {"w": "krab", "d": 3}, {"w": "homar", "d": 3}, {"w": "ślimak", "d": 3}, {"w": "pierogi", "d": 3}, {"w": "bigos", "d": 3}, {"w": "żurek", "d": 3}, {"w": "barszcz", "d": 3}, {"w": "gołąbki", "d": 3}, {"w": "schabowy", "d": 3}, {"w": "placki ziemniaczane", "d": 3}, {"w": "sałatka", "d": 3}, {"w": "kanapka", "d": 3}, {"w": "naleśniki", "d": 3}, {"w": "owsianka", "d": 3}, {"w": "jogurt", "d": 3}, {"w": "twarożek", "d": 3}, {"w": "oliwki", "d": 3}, {"w": "awokado", "d": 3}, {"w": "czajnik", "d": 3}, {"w": "toster", "d": 3}, {"w": "mikser", "d": 3}, {"w": "blender", "d": 3}, {"w": "żelazko", "d": 3}, {"w": "tarka", "d": 3}, {"w": "młotek", "d": 3}, {"w": "śrubokręt", "d": 3}, {"w": "wiertarka", "d": 3}, {"w": "drabina", "d": 3}, {"w": "wiadro", "d": 3}, {"w": "miotła", "d": 3}, {"w": "mop", "d": 3}, {"w": "suszarka", "d": 3}, {"w": "wentylator", "d": 3}, {"w": "klimatyzacja", "d": 3}, {"w": "architekt", "d": 3}, {"w": "inżynier", "d": 3}, {"w": "programista", "d": 3}, {"w": "dziennikarz", "d": 3}, {"w": "prawnik", "d": 3}, {"w": "sędzia", "d": 3}, {"w": "weterynarz", "d": 3}, {"w": "psycholog", "d": 3}, {"w": "tłumacz", "d": 3}, {"w": "bibliotekarz", "d": 3}, {"w": "ratownik", "d": 3}, {"w": "żołnierz", "d": 3}, {"w": "przedszkole", "d": 3}, {"w": "uniwersytet", "d": 3}, {"w": "fabryka", "d": 3}, {"w": "magazyn", "d": 3}, {"w": "stadion", "d": 3}, {"w": "basen", "d": 3}, {"w": "siłownia", "d": 3}, {"w": "piekarnia", "d": 3}, {"w": "cukiernia", "d": 3}, {"w": "kwiaciarnia", "d": 3}, {"w": "księgarnia", "d": 3}, {"w": "targ", "d": 3}, {"w": "grad", "d": 3}, {"w": "lawina", "d": 3}, {"w": "powódź", "d": 3}, {"w": "susza", "d": 3}, {"w": "trzęsienie ziemi", "d": 3}, {"w": "fala", "d": 3}, {"w": "przypływ", "d": 3}, {"w": "odpływ", "d": 3}, {"w": "zachód słońca", "d": 3}, {"w": "wschód słońca", "d": 3}, {"w": "zaćmienie", "d": 3}, {"w": "zorza polarna", "d": 3}, {"w": "mięśnie", "d": 3}, {"w": "kości", "d": 3}, {"w": "skóra", "d": 3}, {"w": "krew", "d": 3}, {"w": "płuca", "d": 3}, {"w": "wątroba", "d": 3}, {"w": "żołądek", "d": 3}, {"w": "mózg", "d": 3}, {"w": "alergia", "d": 3}, {"w": "grypa", "d": 3}, {"w": "złamanie", "d": 3}, {"w": "szczepionka", "d": 3}, {"w": "maraton", "d": 3}, {"w": "triathlon", "d": 3}, {"w": "wspinaczka", "d": 3}, {"w": "żeglarstwo", "d": 3}, {"w": "kajakarstwo", "d": 3}, {"w": "łucznictwo", "d": 3}, {"w": "szermierka", "d": 3}, {"w": "zapasy", "d": 3}, {"w": "judo", "d": 3}, {"w": "karate", "d": 3}, {"w": "golf", "d": 3}, {"w": "bilard", "d": 3}, {"w": "kolejka linowa", "d": 3}, {"w": "wyciąg narciarski", "d": 3}, {"w": "winda", "d": 3}, {"w": "schody ruchome", "d": 3}, {"w": "ambulans", "d": 3}, {"w": "wóz strażacki", "d": 3}, {"w": "radiowóz", "d": 3}, {"w": "koparka", "d": 3}, {"w": "dźwig", "d": 3}, {"w": "betoniarka", "d": 3}, {"w": "motorówka", "d": 3}, {"w": "ponton", "d": 3}, {"w": "stypendium", "d": 3}, {"w": "dyplom", "d": 3}, {"w": "prezentacja", "d": 3}, {"w": "konferencja", "d": 3}, {"w": "szkolenie", "d": 3}, {"w": "awans", "d": 3}, {"w": "emerytura", "d": 3}, {"w": "bezrobocie", "d": 3}, {"w": "podatki", "d": 3}, {"w": "budżet", "d": 3}, {"w": "inwestycja", "d": 3}, {"w": "przedsiębiorstwo", "d": 3}, {"w": "smoking", "d": 3}, {"w": "frak", "d": 3}, {"w": "mundur", "d": 3}, {"w": "fartuch", "d": 3}, {"w": "kombinezon", "d": 3}, {"w": "peleryna", "d": 3}, {"w": "beret", "d": 3}, {"w": "melonik", "d": 3}, {"w": "szpilki", "d": 3}, {"w": "mokasyny", "d": 3}, {"w": "rękawiczki", "d": 3}, {"w": "pończochy", "d": 3}, {"w": "wiolonczela", "d": 3}, {"w": "kontrabas", "d": 3}, {"w": "saksofon", "d": 3}, {"w": "klarnet", "d": 3}, {"w": "harfa", "d": 3}, {"w": "organy", "d": 3}, {"w": "dyrygent", "d": 3}, {"w": "orkiestra", "d": 3}, {"w": "chór", "d": 3}, {"w": "musical", "d": 3}, {"w": "żeglować", "d": 3}, {"w": "wiosłować", "d": 3}, {"w": "polować", "d": 3}, {"w": "wędkować", "d": 3}, {"w": "szydełkować", "d": 3}, {"w": "haftować", "d": 3}, {"w": "rzeźbić", "d": 3}, {"w": "komponować", "d": 3}, {"w": "dyrygować", "d": 3}, {"w": "tłumaczyć", "d": 3}, {"w": "programować", "d": 3}, {"w": "projektować", "d": 3}, {"w": "negocjować", "d": 3}, {"w": "oszczędzać", "d": 3}, {"w": "inwestować", "d": 3}, {"w": "medytować", "d": 3}, {"w": "żonglować", "d": 3}, {"w": "kameleon", "d": 4}, {"w": "dziobak", "d": 4}, {"w": "leniwiec", "d": 4}, {"w": "mrówkojad", "d": 4}, {"w": "pangolin", "d": 4}, {"w": "aksolotl", "d": 4}, {"w": "okapi", "d": 4}, {"w": "narwal", "d": 4}, {"w": "ocelot", "d": 4}, {"w": "serwal", "d": 4}, {"w": "tapir", "d": 4}, {"w": "wombat", "d": 4}, {"w": "kawior", "d": 4}, {"w": "trufla", "d": 4}, {"w": "ostryga", "d": 4}, {"w": "sushi", "d": 4}, {"w": "fondue", "d": 4}, {"w": "tiramisu", "d": 4}, {"w": "baklawa", "d": 4}, {"w": "kimchi", "d": 4}, {"w": "hummus", "d": 4}, {"w": "guacamole", "d": 4}, {"w": "ratatouille", "d": 4}, {"w": "carpaccio", "d": 4}, {"w": "mikroskop", "d": 4}, {"w": "teleskop", "d": 4}, {"w": "kompas", "d": 4}, {"w": "barometr", "d": 4}, {"w": "termometr", "d": 4}, {"w": "stetoskop", "d": 4}, {"w": "sekstans", "d": 4}, {"w": "peryskop", "d": 4}, {"w": "kalejdoskop", "d": 4}, {"w": "metronom", "d": 4}, {"w": "chronometr", "d": 4}, {"w": "higrometr", "d": 4}, {"w": "archeolog", "d": 4}, {"w": "astronom", "d": 4}, {"w": "paleontolog", "d": 4}, {"w": "meteorolog", "d": 4}, {"w": "oceanograf", "d": 4}, {"w": "kartograf", "d": 4}, {"w": "lingwista", "d": 4}, {"w": "socjolog", "d": 4}, {"w": "filozof", "d": 4}, {"w": "dyplomata", "d": 4}, {"w": "parlamentarzysta", "d": 4}, {"w": "prokurator", "d": 4}, {"w": "parlament", "d": 4}, {"w": "ambasada", "d": 4}, {"w": "konsulat", "d": 4}, {"w": "obserwatorium", "d": 4}, {"w": "planetarium", "d": 4}, {"w": "akwarium", "d": 4}, {"w": "arboretum", "d": 4}, {"w": "sanktuarium", "d": 4}, {"w": "cytadela", "d": 4}, {"w": "katakumby", "d": 4}, {"w": "labirynt", "d": 4}, {"w": "oaza", "d": 4}, {"w": "grawitacja", "d": 4}, {"w": "atmosfera", "d": 4}, {"w": "ekosystem", "d": 4}, {"w": "fotosynteza", "d": 4}, {"w": "ewolucja", "d": 4}, {"w": "erozja", "d": 4}, {"w": "tektonika", "d": 4}, {"w": "magnetyzm", "d": 4}, {"w": "promieniowanie", "d": 4}, {"w": "konstelacja", "d": 4}, {"w": "orbita", "d": 4}, {"w": "równik", "d": 4}, {"w": "metabolizm", "d": 4}, {"w": "odporność", "d": 4}, {"w": "chromosom", "d": 4}, {"w": "neuron", "d": 4}, {"w": "hormon", "d": 4}, {"w": "enzym", "d": 4}, {"w": "przeciwciało", "d": 4}, {"w": "diagnoza", "d": 4}, {"w": "terapia", "d": 4}, {"w": "rehabilitacja", "d": 4}, {"w": "anestezja", "d": 4}, {"w": "kwarantanna", "d": 4}, {"w": "paraolimpiada", "d": 4}, {"w": "pięciobój", "d": 4}, {"w": "dziesięciobój", "d": 4}, {"w": "curling", "d": 4}, {"w": "skeleton", "d": 4}, {"w": "biathlon", "d": 4}, {"w": "skoki narciarskie", "d": 4}, {"w": "łyżwiarstwo figurowe", "d": 4}, {"w": "podnoszenie ciężarów", "d": 4}, {"w": "przeciąganie liny", "d": 4}, {"w": "wyścigi konne", "d": 4}, {"w": "polo", "d": 4}, {"w": "sterowiec", "d": 4}, {"w": "poduszkowiec", "d": 4}, {"w": "katamaran", "d": 4}, {"w": "trimaran", "d": 4}, {"w": "łódź podwodna", "d": 4}, {"w": "prom kosmiczny", "d": 4}, {"w": "rakieta kosmiczna", "d": 4}, {"w": "satelita", "d": 4}, {"w": "dron", "d": 4}, {"w": "teleportacja", "d": 4}, {"w": "winda kosmiczna", "d": 4}, {"w": "kolej magnetyczna", "d": 4}, {"w": "demokracja", "d": 4}, {"w": "konstytucja", "d": 4}, {"w": "referendum", "d": 4}, {"w": "inflacja", "d": 4}, {"w": "recesja", "d": 4}, {"w": "monopol", "d": 4}, {"w": "korporacja", "d": 4}, {"w": "franczyza", "d": 4}, {"w": "licencja", "d": 4}, {"w": "patent", "d": 4}, {"w": "arbitraż", "d": 4}, {"w": "mediacja", "d": 4}, {"w": "kimono", "d": 4}, {"w": "sari", "d": 4}, {"w": "kilt", "d": 4}, {"w": "toga", "d": 4}, {"w": "biret", "d": 4}, {"w": "fezes", "d": 4}, {"w": "turban", "d": 4}, {"w": "ponczo", "d": 4}, {"w": "kamizelka kuloodporna", "d": 4}, {"w": "skafander", "d": 4}, {"w": "płaszcz przeciwdeszczowy", "d": 4}, {"w": "welon", "d": 4}, {"w": "symfonia", "d": 4}, {"w": "sonata", "d": 4}, {"w": "fuga", "d": 4}, {"w": "oratorium", "d": 4}, {"w": "kantata", "d": 4}, {"w": "requiem", "d": 4}, {"w": "improwizacja", "d": 4}, {"w": "choreografia", "d": 4}, {"w": "scenografia", "d": 4}, {"w": "dramaturgia", "d": 4}, {"w": "awangarda", "d": 4}, {"w": "surrealizm", "d": 4}, {"w": "mediować", "d": 4}, {"w": "lobbować", "d": 4}, {"w": "bojkotować", "d": 4}, {"w": "protestować", "d": 4}, {"w": "demonstrować", "d": 4}, {"w": "emigrować", "d": 4}, {"w": "imigrować", "d": 4}, {"w": "kolonizować", "d": 4}, {"w": "eksplorować", "d": 4}, {"w": "symulować", "d": 4}, {"w": "kalkulować", "d": 4}, {"w": "prognozować", "d": 4}, {"w": "ewaluować", "d": 4}, {"w": "argumentować", "d": 4}, {"w": "improwizować", "d": 4}, {"w": "teoretyzować", "d": 4}], "kids": ["świeca", "chleb", "gwiazda Dawida", "menora", "księga", "zwój Tory", "jabłko", "miód", "winogrono", "ryba", "kura", "koza", "baran", "gołąb", "drzewo", "lulaw", "etrog", "granat", "figa", "oliwka", "pszenica", "księżyc", "słońce", "jarmułka", "tęcza", "morze", "rzeka", "góra", "pustynia", "suka", "dom", "drzwi", "okno", "klucz", "zamek", "świecznik", "kielich", "talerz", "nóż", "łyżka", "garnek", "piekarnik", "stół", "krzesło", "łóżko", "poduszka", "koc", "torba", "plecak", "mezuza", "ołówek", "papier", "nożyczki", "balon", "piłka", "rower", "samochód", "pociąg", "statek", "samolot", "autobus", "zegar", "kalendarz", "telefon", "gitara", "skrzypce", "trąbka", "bęben", "flet", "korona", "kapelusz", "szalik", "rękawiczki", "buty", "parasol", "okulary", "drejdel", "szofar", "maca", "chałka", "bajgiel", "ciasto", "herbata", "kawa", "mleko", "ser", "jajko", "marchewka", "ziemniak", "cebula", "czosnek", "ogórek", "pomidor", "arbuz", "banan", "pomarańcza", "gruszka", "śliwka", "wiśnia", "truskawka"]};
+const $=id=>document.getElementById(id);
+const show=id=>{["scr-home","scr-lobby","scr-game"].forEach(s=>$(s).classList.toggle("hidden",s!==id));};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function uid(){return Math.random().toString(36).slice(2,10);}
+
+/* ---------- Deck building ---------- */
+function pools(level){
+  const J=DATA.jewish,G=DATA.general;
+  if(level==="basic")return{j:J.filter(x=>x.d<=2),g:G.filter(x=>x.d<=2),jr:0.3};
+  if(level==="medium")return{j:J.filter(x=>x.d<=5),g:G.filter(x=>x.d<=3),jr:0.6};
+  if(level==="advanced")return{j:J.filter(x=>x.d>=4),g:[],jr:1};
+  if(level==="family")return{j:DATA.kids.map(w=>({w,g:"",d:1})),g:[],jr:1};
+  return{j:J,g:[],jr:1}; /* full */
+}
+function makeDeck(level){
+  const p=pools(level);
+  return{j:shuffle(p.j),g:shuffle(p.g),jr:p.jr,used:new Set()};
+}
+function drawCard(deck){
+  const card=[];
+  while(card.length<8){
+    const useJ=deck.g.length===0||Math.random()<deck.jr;
+    const src=useJ?deck.j:deck.g;
+    if(src.length===0){ if(deck.j.length===0&&deck.g.length===0)break; continue; }
+    const item=src.pop();
+    if(deck.used.has(item.w.toLowerCase()))continue;
+    deck.used.add(item.w.toLowerCase());
+    card.push({w:item.w,g:item.g||"",j:useJ});
+  }
+  return card;
+}
+function scoreWord(level,kind){ /* kind: got/skip/mistake/steal */
+  if(kind==="got"||kind==="steal")return 1;
+  if(level==="family")return 0;
+  return -1;
+}
+
+/* ---------- Game state (host authoritative; solo uses same) ---------- */
+function newGame(level,boardLen){
+  return{level,boardLen,pos:{A:0,B:0},turnTeam:"A",rot:{A:0,B:0},phase:"ready",
+    explainer:null,card:[],idx:0,endsAt:0,stealEndsAt:0,turnPts:0,played:[],winner:null,turnNo:1};
+}
+function teamPlayers(players,t){return players.filter(p=>p.team===t);}
+function pickExplainer(G,players){
+  const tp=teamPlayers(players,G.turnTeam);
+  if(!tp.length)return null;
+  const p=tp[G.rot[G.turnTeam]%tp.length];
+  G.rot[G.turnTeam]++;
+  return p.id;
+}
+function startTurn(G,players,deck){
+  G.explainer=pickExplainer(G,players);
+  G.card=drawCard(deck);G.idx=0;G.turnPts=0;G.played=[];G.phase="ready";G.endsAt=0;
+}
+function applyWord(G,kind){
+  const cur=G.card[G.idx];if(!cur)return;
+  const pts=scoreWord(G.level,kind);
+  G.turnPts+=pts;
+  G.played.push({w:cur.w,g:cur.g,j:cur.j,kind,pts});
+  G.idx++;
+}
+function finishTurn(G,stealTeam){
+  if(stealTeam){G.turnPts+=scoreWord(G.level,"steal");G.played.push({w:"(kradzież)",g:"",j:false,kind:"steal",pts:1,team:stealTeam});}
+  const t=G.turnTeam;
+  G.pos[t]=Math.max(0,Math.min(G.boardLen,G.pos[t]+G.turnPts));
+  if(stealTeam&&stealTeam!==t){G.pos[stealTeam]=Math.max(0,Math.min(G.boardLen,G.pos[stealTeam]+1));}
+  if(G.pos.A>=G.boardLen)G.winner="A";else if(G.pos.B>=G.boardLen)G.winner="B";
+  G.phase=G.winner?"end":"review";
+}
+function nextTurn(G,players,deck){
+  G.turnTeam=G.turnTeam==="A"?"B":"A";G.turnNo++;
+  startTurn(G,players,deck);
+}
+
+/* ---------- Rendering ---------- */
+let me={id:localStorage.getItem("pti-id")||uid(),name:"",team:"A",host:false};
+localStorage.setItem("pti-id",me.id);
+let S=null; /* public state */
+let myCard=null; /* private card for explainer */
+let clockOffset=0;
+function now(){return Date.now()+clockOffset;}
+function pname(id){const p=(S&&S.players||[]).find(x=>x.id===id);return p?p.name:"?";}
+function render(){
+  if(!S)return;
+  if(S.phase==="lobby"){
+    show("scr-lobby");$("lobby-code").textContent=S.code;
+    const mk=t=>teamPlayers(S.players,t).map(p=>`<span class="chip ${p.id===me.id?"me":""} ${p.id===S.hostId?"host":""}">${escapeHtml(p.name)}</span>`).join("")||'<span class="hint">pusto</span>';
+    $("team-a").innerHTML=mk("A");$("team-b").innerHTML=mk("B");
+    $("btn-switch").classList.toggle("hidden",!!solo);
+    $("host-controls").classList.toggle("hidden",!me.host);
+    $("lobby-wait").classList.toggle("hidden",me.host);
+    if(me.host){
+      const ok=teamPlayers(S.players,"A").length>=2&&teamPlayers(S.players,"B").length>=2;
+      $("btn-start").disabled=!ok;
+      $("lobby-hint").textContent=ok?"Gotowe do startu!":"Potrzebne są co najmniej 2 osoby w każdej drużynie. Gracze mogą zmieniać drużynę przyciskiem powyżej.";
+    }
+    return;
+  }
+  show("scr-game");
+  const G=S.game;
+  $("score-a").textContent=G.pos.A+"/"+G.boardLen;$("score-b").textContent=G.pos.B+"/"+G.boardLen;
+  $("pawn-a").style.left=(G.pos.A/G.boardLen*92)+"%";$("pawn-b").style.left=(G.pos.B/G.boardLen*92)+"%";
+  const iAmExplainer=solo?true:G.explainer===me.id;
+  $("turn-info").textContent="Tura "+G.turnNo+" • Drużyna "+G.turnTeam+" • Tłumaczy: "+pname(G.explainer);
+  ["phase-ready","phase-play","phase-steal","phase-review","phase-end"].forEach(id=>$(id).classList.add("hidden"));
+  if(G.phase==="ready"){
+    $("phase-ready").classList.remove("hidden");
+    $("ready-text").textContent=solo?("Telefon dla: "+pname(G.explainer)+" (drużyna "+G.turnTeam+")"):iAmExplainer?"Twoja kolej! Przygotuj się do opisywania.":"Tłumaczy "+pname(G.explainer)+" z drużyny "+G.turnTeam;
+    $("btn-reveal").classList.toggle("hidden",!iAmExplainer);
+    $("ready-hint").textContent=solo?"Przekaż telefon tłumaczowi. Po naciśnięciu przycisku pojawi się karta i ruszy zegar 60 sekund.":iAmExplainer?"Naciśnij przycisk — karta pojawi się tylko na Twoim telefonie i ruszy zegar 60 sekund.":"Poczekaj, aż tłumacz rozpocznie. Hasła widzi tylko on.";
+  }
+  if(G.phase==="play"){
+    $("phase-play").classList.remove("hidden");
+    $("explainer-ui").classList.toggle("hidden",!iAmExplainer);
+    $("watcher-ui").classList.toggle("hidden",iAmExplainer);
+    if(iAmExplainer&&myCard){
+      const cur=myCard.card[myCard.idx];
+      $("cur-word").textContent=cur?cur.w:"…";
+      $("word-meta").textContent=cur?("Hasło "+(myCard.idx+1)+" z karty • punkty w tej turze: "+G.turnPts):"";
+      $("play-score").textContent="Opisuj głośno! Nie mów samego hasła ani jego części.";
+    }else{
+      $("watch-text").textContent=pname(G.explainer)+" opisuje… zgadujcie!";
+    }
+  }
+  if(G.phase==="steal"){
+    $("phase-steal").classList.remove("hidden");
+    $("btn-steal").classList.toggle("hidden",!solo&&iAmExplainer);
+    $("btn-steal-none").classList.toggle("hidden",!(me.host||iAmExplainer));
+  }
+  if(G.phase==="review"||G.phase==="end"){
+    $("phase-review").classList.remove("hidden");
+    const showGloss=["basic","medium","family"].includes(G.level);
+    $("review-title").textContent="Poznaj słowa — tura drużyny "+G.turnTeam+" ("+(G.turnPts>=0?"+":"")+G.turnPts+")";
+    $("review-list").innerHTML=G.played.map(x=>{
+      const tag=x.kind==="got"?'<span class="tag g">+1</span>':x.kind==="steal"?'<span class="tag g">kradzież +1</span>':x.kind==="skip"?'<span class="tag s">pominięte</span>':'<span class="tag m">błąd</span>';
+      return `<div class="review-item">${tag}<b>${escapeHtml(x.w)}</b>${showGloss&&x.g?` <span>— ${escapeHtml(x.g)}</span>`:""}</div>`;
+    }).join("")||'<div class="review-item">Brak haseł.</div>';
+    $("btn-next").classList.toggle("hidden",!me.host||G.phase==="end");
+    $("review-hint").textContent=me.host?"":"Czekamy na gospodarza…";
+  }
+  if(G.phase==="end"){
+    $("phase-end").classList.remove("hidden");
+    $("end-text").textContent="🏆 Wygrywa drużyna "+G.winner+"! Gratulacje!";
+    $("btn-again").classList.toggle("hidden",!me.host);
+  }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+setInterval(()=>{
+  if(!S||!S.game)return;const G=S.game;
+  if(G.phase==="play"&&G.endsAt){
+    const left=Math.max(0,Math.ceil((G.endsAt-now())/1000));
+    $("timer-num").textContent=left;$("timer-fill").style.width=(left/60*100)+"%";
+    if(left===0&&!G._buzzed){G._buzzed=true;if(navigator.vibrate)navigator.vibrate([200,100,200]);}
+  }
+  if(G.phase==="steal"&&G.stealEndsAt){
+    $("steal-num").textContent=Math.max(0,Math.ceil((G.stealEndsAt-now())/1000));
+  }
+},200);
+
+/* ---------- Solo (single phone) mode ---------- */
+let solo=null;
+function soloState(){
+  return{code:"",hostId:me.id,players:solo.players,phase:solo.game.phase==="lobby"?"lobby":"game",game:solo.game};
+}
+function soloPublish(){
+  S=soloState();clockOffset=0;
+  if(solo.game.explainer===me.id||solo.passMode){myCard={card:solo.game.card,idx:solo.game.idx};}
+  render();
+}
+$("btn-solo").onclick=()=>{
+  const name=$("join-name").value.trim()||"Gospodarz";
+  me.name=name;me.host=true;
+  const players=[{id:me.id,name,team:"A"},{id:"p2",name:"Gracz A2",team:"A"},{id:"p3",name:"Gracz B1",team:"B"},{id:"p4",name:"Gracz B2",team:"B"}];
+  solo={players,deck:makeDeck("basic"),game:newGame("basic",30),passMode:true};
+  /* In solo mode the phone passes to whoever explains; lobby lets host pick level/board and edit names by tapping chips. */
+  solo.game.phase="lobby";S={code:"—",hostId:me.id,players,phase:"lobby",game:solo.game};
+  render();
+  $("lobby-hint").textContent="Tryb jednego telefonu: telefon przechodzi do tłumacza w każdej turze. Dotknij imienia, aby je zmienić. Poziom i planszę wybierz poniżej.";
+  ["team-a","team-b"].forEach(id=>{$(id).onclick=e=>{const chip=e.target.closest(".chip");if(!chip)return;const nm=chip.textContent.replace(" ★","");const p=solo.players.find(x=>x.name===nm);if(!p)return;const nn=prompt("Imię gracza:",p.name);if(nn){p.name=nn.slice(0,20);render();}};});
+};
+
+/* ---------- Multiplayer (MQTT, host authoritative) ---------- */
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+let client=null,hostCtx=null,joinedCode=null,joinTimer=null;
+function loadMqtt(cb){
+  if(window.mqtt)return cb();
+  const s=document.createElement("script");
+  s.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
+  s.onload=()=>cb();
+  s.onerror=()=>{const s2=document.createElement("script");s2.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";s2.onload=()=>cb();s2.onerror=()=>cb(new Error("mqtt load"));document.head.appendChild(s2);};
+  document.head.appendChild(s);
+}
+function connectBroker(idx,cb){
+  const c=mqtt.connect(BROKERS[idx],{clientId:"pti-"+uid(),clean:true,connectTimeout:8000,reconnectPeriod:2000});
+  let done=false;
+  c.on("connect",()=>{if(!done){done=true;cb(null,c,idx);}});
+  c.on("error",()=>{if(!done){done=true;try{c.end(true);}catch(e){} if(idx+1<BROKERS.length)connectBroker(idx+1,cb);else cb(new Error("broker"));}});
+}
+function topics(code){return{state:`pti2/${code}/state`,act:`pti2/${code}/act`,join:`pti2/${code}/join`,priv:id=>`pti2/${code}/p/${id}`};}
+function hostPublish(){
+  if(!hostCtx)return;
+  const pub={code:hostCtx.code,hostId:me.id,players:hostCtx.players,phase:hostCtx.game?"game":"lobby",game:hostCtx.game?publicGame(hostCtx.game):null,hostNow:Date.now()};
+  client.publish(topics(hostCtx.code).state,JSON.stringify(pub),{retain:true,qos:1});
+  S=pub;clockOffset=0;
+  if(hostCtx.game&&hostCtx.game.explainer===me.id)myCard={card:hostCtx.game.card,idx:hostCtx.game.idx};
+  render();
+}
+function publicGame(G){
+  return{level:G.level,boardLen:G.boardLen,pos:G.pos,turnTeam:G.turnTeam,phase:G.phase,explainer:G.explainer,endsAt:G.endsAt,stealEndsAt:G.stealEndsAt,turnPts:G.turnPts,played:G.played,winner:G.winner,turnNo:G.turnNo};
+}
+function hostSendCard(){
+  const G=hostCtx.game;if(!G)return;
+  client.publish(topics(hostCtx.code).priv(G.explainer),JSON.stringify({card:G.card,idx:G.idx}),{qos:1});
+  if(G.explainer===me.id)myCard={card:G.card,idx:G.idx};
+}
+function hostTick(){
+  if(!hostCtx||!hostCtx.game)return;
+  const G=hostCtx.game;let changed=false;
+  if(G.phase==="play"&&G.endsAt&&Date.now()>=G.endsAt){
+    G.phase="steal";G.stealEndsAt=Date.now()+20000;changed=true;
+  }
+  if(G.phase==="steal"&&G.stealEndsAt&&Date.now()>=G.stealEndsAt){
+    finishTurn(G,null);changed=true;
+  }
+  if(changed)hostPublish();
+}
+function hostHandleAct(a){
+  const G=hostCtx.game;
+  if(a.t==="switch"){
+    const p=hostCtx.players.find(x=>x.id===a.id);
+    if(p&&!G){p.team=p.team==="A"?"B":"A";hostPublish();}
+    return;
+  }
+  if(!G)return;
+  if(a.t==="reveal"&&G.phase==="ready"&&a.id===G.explainer){
+    G.phase="play";G.endsAt=Date.now()+60000;hostPublish();hostSendCard();return;
+  }
+  if(a.t==="word"&&G.phase==="play"&&a.id===G.explainer){
+    applyWord(G,a.kind);
+    if(G.idx>=G.card.length){G.card=drawCard(hostCtx.deck);G.idx=0;}
+    hostPublish();hostSendCard();return;
+  }
+  if(a.t==="steal"&&G.phase==="steal"&&a.id!==G.explainer){
+    const p=hostCtx.players.find(x=>x.id===a.id);
+    if(p){finishTurn(G,p.team);hostPublish();}
+    return;
+  }
+  if(a.t==="steal-none"&&G.phase==="steal"&&(a.id===me.id||a.id===G.explainer)){
+    finishTurn(G,null);hostPublish();return;
+  }
+  if(a.t==="next"&&a.id===me.id&&(G.phase==="review")){
+    nextTurn(G,hostCtx.players,hostCtx.deck);hostPublish();hostSendCard();return;
+  }
+  if(a.t==="again"&&a.id===me.id&&G.phase==="end"){
+    hostCtx.game=newGame(G.level,G.boardLen);hostCtx.deck=makeDeck(G.level);
+    startTurn(hostCtx.game,hostCtx.players,hostCtx.deck);hostPublish();hostSendCard();return;
+  }
+}
+function startHosting(name){
+  me.name=name;me.host=true;
+  const code=String(Math.floor(100000+Math.random()*900000));
+  hostCtx={code,players:[{id:me.id,name,team:"A"}],game:null,deck:null};
+  const T=topics(code);
+  client.subscribe([T.act,T.join,T.priv(me.id)],{qos:1});
+  client.on("message",(topic,payload)=>{
+    let m;try{m=JSON.parse(payload.toString());}catch(e){return;}
+    if(topic===T.join){
+      if(!hostCtx.players.find(p=>p.id===m.id)){
+        const a=teamPlayers(hostCtx.players,"A").length,b=teamPlayers(hostCtx.players,"B").length;
+        hostCtx.players.push({id:m.id,name:String(m.name||"Gracz").slice(0,20),team:a<=b?"A":"B"});
+      }
+      hostPublish();return;
+    }
+    if(topic===T.act)hostHandleAct(m);
+    if(topic===T.priv(me.id)){myCard=m;render();}
+  });
+  setInterval(()=>{hostTick();if(hostCtx)hostPublish();},2000);
+  hostPublish();
+}
+function startJoining(name,code){
+  me.name=name;me.host=false;joinedCode=code;
+  const T=topics(code);
+  client.subscribe([T.state,T.priv(me.id)],{qos:1});
+  let got=false;
+  client.on("message",(topic,payload)=>{
+    let m;try{m=JSON.parse(payload.toString());}catch(e){return;}
+    if(topic===T.state){
+      got=true;S=m;clockOffset=(m.hostNow||Date.now())-Date.now();render();
+    }
+    if(topic===T.priv(me.id)){myCard=m;render();}
+  });
+  const sendJoin=()=>client.publish(T.join,JSON.stringify({id:me.id,name}),{qos:1});
+  sendJoin();const iv=setInterval(()=>{if(got){clearInterval(iv);}else sendJoin();},2500);
+  joinTimer=setTimeout(()=>{if(!got)$("home-status").textContent="Nie znaleziono pokoju o tym kodzie. Sprawdź kod i spróbuj ponownie.";},12000);
+}
+function act(a){
+  if(solo){soloAct(a);return;}
+  if(me.host){hostHandleAct(Object.assign({id:me.id},a));return;}
+  client.publish(topics(joinedCode).act,JSON.stringify(Object.assign({id:me.id},a)),{qos:1});
+}
+function soloAct(a){
+  const G=solo.game;
+  if(a.t==="reveal"&&G.phase==="ready"){G.phase="play";G.endsAt=Date.now()+60000;G._buzzed=false;soloPublish();return;}
+  if(a.t==="word"&&G.phase==="play"){applyWord(G,a.kind);if(G.idx>=G.card.length){G.card=drawCard(solo.deck);G.idx=0;}soloPublish();return;}
+  if(a.t==="steal"&&G.phase==="steal"){finishTurn(G,a.team);soloPublish();return;}
+  if(a.t==="steal-none"&&G.phase==="steal"){finishTurn(G,null);soloPublish();return;}
+  if(a.t==="next"&&G.phase==="review"){nextTurn(G,solo.players,solo.deck);soloPublish();return;}
+  if(a.t==="again"&&G.phase==="end"){solo.game=newGame(G.level,G.boardLen);solo.deck=makeDeck(G.level);startTurn(solo.game,solo.players,solo.deck);soloPublish();return;}
+}
+setInterval(()=>{ /* solo timer */
+  if(!solo)return;const G=solo.game;let ch=false;
+  if(G.phase==="play"&&G.endsAt&&Date.now()>=G.endsAt){G.phase="steal";G.stealEndsAt=Date.now()+20000;ch=true;}
+  if(G.phase==="steal"&&G.stealEndsAt&&Date.now()>=G.stealEndsAt){finishTurn(G,null);ch=true;}
+  if(ch)soloPublish();
+},300);
+
+/* ---------- Buttons ---------- */
+$("btn-create").onclick=()=>{
+  const name=$("join-name").value.trim();
+  if(!name){$("home-status").textContent="Wpisz najpierw swoje imię.";$("join-name").focus();return;}
+  $("home-status").textContent="Łączenie…";
+  loadMqtt(err=>{if(err){$("home-status").textContent="Nie udało się wczytać modułu połączenia. Sprawdź internet.";return;}
+    connectBroker(0,(e,c)=>{if(e){$("home-status").textContent="Brak połączenia z serwerem gry. Spróbuj ponownie za chwilę.";return;}client=c;startHosting(name);});});
+};
+$("btn-join").onclick=()=>{
+  const name=$("join-name").value.trim(),code=$("join-code").value.trim();
+  if(!name){$("home-status").textContent="Wpisz najpierw swoje imię.";return;}
+  if(!/^\d{6}$/.test(code)){$("home-status").textContent="Kod pokoju to 6 cyfr.";return;}
+  $("home-status").textContent="Łączenie…";
+  loadMqtt(err=>{if(err){$("home-status").textContent="Nie udało się wczytać modułu połączenia. Sprawdź internet.";return;}
+    connectBroker(0,(e,c)=>{if(e){$("home-status").textContent="Brak połączenia z serwerem gry. Spróbuj ponownie za chwilę.";return;}client=c;startJoining(name,code);});});
+};
+$("btn-switch").onclick=()=>act({t:"switch"});
+$("btn-start").onclick=()=>{
+  const level=$("sel-level").value,board=parseInt($("sel-board").value,10);
+  if(solo){
+    solo.deck=makeDeck(level);solo.game=newGame(level,board);
+    startTurn(solo.game,solo.players,solo.deck);soloPublish();return;
+  }
+  hostCtx.deck=makeDeck(level);hostCtx.game=newGame(level,board);
+  startTurn(hostCtx.game,hostCtx.players,hostCtx.deck);hostPublish();hostSendCard();
+};
+$("btn-reveal").onclick=()=>act({t:"reveal"});
+$("btn-got").onclick=()=>act({t:"word",kind:"got"});
+$("btn-skip").onclick=()=>act({t:"word",kind:"skip"});
+$("btn-mistake").onclick=()=>act({t:"word",kind:"mistake"});
+$("btn-steal").onclick=()=>{
+  if(solo){
+    const t=prompt("Która drużyna zgadła? Wpisz A albo B:");
+    if(t&&/^[ab]$/i.test(t.trim()))act({t:"steal",team:t.trim().toUpperCase()});
+    return;
+  }
+  act({t:"steal"});
+};
+$("btn-steal-none").onclick=()=>act({t:"steal-none"});
+$("btn-next").onclick=()=>act({t:"next"});
+$("btn-again").onclick=()=>act({t:"again"});
+const savedName=localStorage.getItem("pti-name");if(savedName)$("join-name").value=savedName;
+$("join-name").addEventListener("change",e=>localStorage.setItem("pti-name",e.target.value.trim()));
+</script>
+</body>
+</html>
