@@ -405,7 +405,7 @@ function card(it,maybe,confirmIdx){
     img.src=IMG_DATA[i];
     img.alt=it.name;
     nameEl.textContent=it.name;
-    subEl.textContent=(it.desc?it.desc+" · ":"")+(it.producer?it.producer+" · ":"")+"התמונה הטובה ביותר שנמצאה למוצר זה";
+    subEl.textContent=(it.desc?it.desc+" · ":"")+(it.producer?it.producer+" · ":"")+"התמונה הטובה ביותר שנמצאה למוצר זה — צבטו או לחצו פעמיים להגדלה";
     isOpen=true;
     lb.classList.add("open");
     lb.setAttribute("aria-hidden","false");
@@ -613,8 +613,8 @@ fileGal.addEventListener("change",function(){ if(fileGal.files[0]) handlePhoto(f
 
 var STOP={the:1,and:1,with:1,bez:1,nie:1,produkt:1,ingredients:1,masa:1,netto:1,
   producent:1,wyprodukowano:1,polsce:1,poland:1,kosher:1,www:1,com:1,pl:1,
-  energia:1,sol:1,woda:1,olej:1,jodem:1,jodu:1,smaku:1,smakiem:1,zawiera:1,moze:1,
-  original:1,taste:1,premium:1,quality:1};
+  energia:1,sol:1,woda:1,olej:1,jodem:1,jodu:1,smak:1,smaku:1,smakiem:1,zawiera:1,moze:1,
+  original:1,taste:1,flavour:1,flavor:1,flavoured:1,flavored:1,premium:1,quality:1};
 /* label boilerplate: these words appear on countless packages, so a hit on
    one of them proves nothing about which product this is (e.g. the
    "5 skladnikow odzywczych" banner on a soy drink must not match
@@ -628,15 +628,208 @@ function isGeneric(t){
   for(var i=0;i<GENERIC.length;i++) if(t.indexOf(GENERIC[i])===0) return true;
   return false;
 }
-/* common package noun -> adjective form used in product names */
-var SYN={soja:["sojowe","sojowy"],migdal:["migdalowe"],kokos:["kokosowe"],
-  owies:["owsiane"],orzech:["orzechowe"],ryz:["ryzowe"]};
+/* Packages often print the flavour in English ("CARAMEL FLAVOUR") while the
+   list names it in Polish ("Deser Karmelowy") — token-wise those never meet.
+   Synonym groups bridge English <-> Polish and noun <-> adjective forms;
+   expansion applies in both directions. */
+var SYN_GROUPS=[
+  ["caramel","karmel","karmelu","karmelowy","karmelowa","karmelowe"],
+  ["chocolate","czekolada","czekoladowy","czekoladowa","czekoladowe","czekolady"],
+  ["vanilla","wanilia","waniliowy","waniliowa","waniliowe","wanilii"],
+  ["strawberry","truskawka","truskawkowy","truskawkowa","truskawkowe","truskawki"],
+  ["soy","soya","soja","sojowe","sojowy","sojowa"],
+  ["oat","oats","owies","owsiane","owsiany","owsiana"],
+  ["almond","migdal","migdalowe","migdalowy","migdalowa","migdaly"],
+  ["coconut","kokos","kokosowe","kokosowy","kokosowa"],
+  ["hazelnut","hazelnuts","laskowy","laskowe","laskowa"],
+  ["coffee","kawa","kawowy","kawowa","kawowe","kawy"],
+  ["dessert","deser","deserowy","deserowa","creamy","sweet","slodki","slodka","slodkie"],
+  ["sugar","cukier","cukru"],
+  ["salt","sol","solony","solona","solone"],
+  ["honey","miod","miodowy","miodowa"],
+  ["milk","mleko","mleczny","mleczna","mleczne","mleka"],
+  ["cheese","ser","serowy","serowa"],
+  ["yogurt","yoghurt","jogurt","jogurtowy"],
+  ["cream","creamy","smietana","smietanka","smietankowy","krem","kremowy"],
+  ["rice","ryz","ryzowe","ryzowy"],
+  ["nut","nuts","orzech","orzechowe","orzechowy","orzechy"],
+  ["peanut","peanuts","orzeszki"],
+  ["banana","banan","bananowy"],
+  ["apple","jablko","jablkowy","jablka"],
+  ["lemon","cytryna","cytrynowy","cytryny"],
+  ["orange","pomarancza","pomaranczowy","pomarancze"],
+  ["raspberry","malina","malinowy","maliny"],
+  ["blueberry","borowka","borowkowy","borowki"],
+  ["cherry","wisnia","wisniowy","wisnie"],
+  ["peach","brzoskwinia","brzoskwiniowy"],
+  ["pineapple","ananas","ananasowy"],
+  ["grape","winogrono","winogronowy"],
+  ["butter","maslo","maslany"],
+  ["flour","maka","maczny"],
+  ["bread","chleb","chlebowy"],
+  ["juice","sok","sokowy"],
+  ["tea","herbata","herbaciany"],
+  ["cocoa","kakao","kakaowy"],
+  ["cinnamon","cynamon","cynamonowy"],
+  ["ginger","imbir","imbirowy"],
+  ["mint","mieta","mietowy"],
+  ["tomato","pomidor","pomidorowy","pomidory"],
+  ["potato","ziemniak","ziemniaczany","ziemniaki"],
+  ["corn","kukurydza","kukurydziany"],
+  ["pea","peas","groszek","groszkowy"],
+  ["bean","beans","fasola","fasolowy"],
+  ["mushroom","grzyby","grzybowy"],
+  ["onion","cebula","cebulowy"],
+  ["garlic","czosnek","czosnkowy"],
+  ["olive","oliwka","oliwki","oliwa"],
+  ["sunflower","slonecznik","slonecznikowy"],
+  ["fish","ryba","rybny"],
+  ["tuna","tunczyk"],
+  ["salmon","losos","lososiowy"],
+  ["egg","eggs","jajko","jajeczny"]
+];
+var SYN={};
+SYN_GROUPS.forEach(function(g){
+  g.forEach(function(w){
+    if(!SYN[w]) SYN[w]=[];
+    g.forEach(function(x){ if(x!==w && SYN[w].indexOf(x)<0) SYN[w].push(x); });
+  });
+});
+
+/* Brand hard constraint: when the photo text contains a known producer /
+   brand token from the list, candidates are restricted to that brand's
+   products only. Without this, a lid reading "alpro CARAMEL FLAVOUR" ranked
+   an unrelated Sheese feta first, because "caramel" never matched
+   "karmelowy" and stray small-print hits outscored the lone brand hit.
+   A brand token is a producer token or the first word of a product name,
+   minus corporate suffixes, common food nouns and generic label words. */
+var BRAND_STOP={sp:1,zoo:1,sa:1,inc:1,ltd:1,gmbh:1,company:1,foods:1,food:1,group:1,
+  polska:1,polskie:1,polski:1,poland:1,international:1,europe:1,zaklady:1,przetworstwa:1,
+  spoldzielnia:1,gospodarstwo:1,pasieczne:1,firma:1,brands:1,brand:1,bio:1,eko:1,natur:1,
+  natural:1,original:1,premium:1,quality:1,fresh:1,happy:1,sweet:1,tasty:1,creamy:1,
+  crunchy:1,smooth:1,light:1,free:1,zero:1,gold:1,royal:1,best:1,super:1,extra:1,plus:1,
+  mleko:1,ser:1,jogurt:1,kawa:1,herbata:1,cukier:1,sol:1,maka:1,ryz:1,olej:1,maslo:1,
+  chleb:1,sok:1,napoj:1,deser:1,krem:1,czekolada:1,wanilia:1,karmel:1,truskawka:1,soja:1,
+  owies:1,migdal:1,kokos:1,orzech:1,miod:1,woda:1,piwo:1,wino:1,owsiane:1,sojowe:1,
+  migdalowe:1,kokosowe:1,czekoladowy:1,waniliowy:1,karmelowy:1,truskawkowy:1,smietana:1,
+  maslanka:1,kefir:1,twarog:1,serek:1,platki:1,makaron:1,kasza:1,dzem:1,konfitura:1,
+  syrop:1,sos:1,ketchup:1,musztarda:1,ocet:1,przyprawa:1,ziola:1,bakalie:1,orzechy:1,
+  rodzynki:1,daktyle:1,figi:1,morele:1,sliwki:1,jablka:1,gruszki:1,winogrona:1,
+  mrozone:1,mrozony:1,swieze:1,swiezy:1,suszone:1,suszony:1,prazone:1,prazony:1,
+  nieslodzone:1,slodzone:1,gorzka:1,gorzki:1,mleczna:1,mleczny:1,biala:1,bialy:1,
+  ciemna:1,ciemny:1,klasyczny:1,klasyczna:1,tradycyjny:1,domowy:1,domowa:1,
+  wiejski:1,wiejskie:1,gorski:1,lesny:1,ogrodowy:1,sloneczny:1,zloty:1,srebrny:1,
+  /* generic label words and common food nouns that happen to start product
+     names or sit in producer fields — never a brand on their own */
+  absolute:1,american:1,authentic:1,alpine:1,angielska:1,baking:1,barley:1,baton:1,
+  batonik:1,batoniki:1,batony:1,bazylia:1,beetroot:1,biscotti:1,black:1,blended:1,
+  blue:1,bran:1,brothers:1,brown:1,bucatini:1,bulka:1,bull:1,buraczki:1,buraki:1,
+  cacao:1,cafe:1,cale:1,canned:1,capellini:1,cashew:1,cebulka:1,chalwa:1,chalwy:1,
+  chestnuts:1,chili:1,chilli:1,chipsy:1,chlebek:1,chrupki:1,chrzan:1,ciasta:1,
+  ciasteczka:1,ciastka:1,ciastko:1,ciasto:1,ciecierzyca:1,cieciorka:1,classic:1,
+  comfort:1,conchiglie:1,confections:1,cornflakes:1,cracked:1,curry:1,czarny:1,
+  czekoladki:1,czerwony:1,czipsy:1,cukierki:1,dark:1,dekoracyjne:1,different:1,
+  dobry:1,dolina:1,dorsz:1,dostawcow:1,dried:1,drozdze:1,earth:1,ekstrakt:1,elbow:1,
+  espresso:1,estragon:1,every:1,factory:1,falafel:1,farfalle:1,farmer:1,fasolka:1,
+  filet:1,filety:1,fine:1,fladra:1,french:1,friend:1,fries:1,fusilli:1,galaretki:1,
+  galka:1,girandole:1,good:1,gorczyca:1,gourmet:1,gozdziki:1,granola:1,grapeseed:1,
+  grecki:1,green:1,grill:1,groch:1,guma:1,halibut:1,harvest:1,health:1,herbal:1,
+  herbatniki:1,herbaty:1,herring:1,high:1,house:1,ikra:1,instant:1,jelly:1,
+  kapusta:1,karas:1,kardamon:1,karp:1,kaszka:1,keczup:1,kiszona:1,kminek:1,
+  koleczka:1,kolendra:1,kolorowy:1,kombu:1,komosa:1,koncentrat:1,koper:1,koperek:1,
+  kozieradka:1,krajowa:1,krakersy:1,kremowe:1,krolewskie:1,krowka:1,kruche:1,
+  ksylitol:1,kurkuma:1,kuskus:1,lasagna:1,lasagne:1,leczo:1,lekkie:1,life:1,
+  lisc:1,liscie:1,list:1,lizaki:1,lody:1,lubczyk:1,lukier:1,lunches:1,luxury:1,
+  maccheroni:1,macedonska:1,majeranek:1,majonez:1,makrela:1,mango:1,marcepan:1,
+  marchew:1,marchewka:1,marzipan:1,mascarpone:1,matcha:1,mayonnaise:1,mieszanka:1,
+  milky:1,mini:1,miso:1,mlyn:1,mlyny:1,molasses:1,multigrain:1,musli:1,natka:1,
+  naturals:1,neutrale:1,noodles:1,nowa:1,nutty:1,ogorki:1,okon:1,olives:1,only:1,
+  orchard:1,orchards:1,oregano:1,organic:1,organics:1,organiczna:1,organiczne:1,
+  organiczny:1,orzechowa:1,otreby:1,owoce:1,owsianka:1,papryczki:1,papryka:1,
+  pasta:1,pastylki:1,patisony:1,peczak:1,penne:1,pepperoncini:1,pieczywko:1,
+  pieczywo:1,pieprz:1,pierniczki:1,pierniki:1,piernikowa:1,piernikowe:1,
+  pietruszka:1,pikantna:1,pikantny:1,piolunowka:1,pizza:1,popcorn:1,poppy:1,
+  praline:1,precle:1,przecier:1,przypawa:1,przysmak:1,pstrag:1,pumpkin:1,pure:1,
+  raisins:1,ratatouille:1,real:1,rigatoni:1,roasted:1,rolada:1,rozmaryn:1,
+  salatka:1,salsa:1,sandacz:1,sapphire:1,sardynka:1,sardynki:1,sekrety:1,select:1,
+  serca:1,serduszka:1,serwatka:1,sesame:1,sezamki:1,shell:1,skorka:1,skrobia:1,
+  sledz:1,sliced:1,sliwka:1,sliwowica:1,slodki:1,slodkie:1,small:1,soba:1,
+  soczewica:1,solids:1,southern:1,spaghetti:1,spaghettini:1,spaghettoni:1,spicy:1,
+  spirit:1,spirytus:1,spolka:1,stelline:1,stone:1,sweets:1,swiss:1,syrup:1,
+  szafran:1,szalwia:1,szczupak:1,szprot:1,szprotka:1,szproty:1,talarki:1,
+  tehina:1,toasted:1,tofu:1,torcik:1,torciki:1,tort:1,tortiglioni:1,trawa:1,
+  trojka:1,trojkolorowy:1,truffle:1,trufle:1,twarogi:1,twarozek:1,tymianek:1,
+  uniwersalna:1,veggie:1,virgin:1,wafel:1,wafer:1,wafle:1,warszawskie:1,warzywa:1,
+  wasabi:1,wedzone:1,white:1,whole:1,wholegrain:1,wielozbozowe:1,wisniowka:1,
+  wloszczyzna:1,wodka:1,zamiennik:1,zbozowe:1,zelki:1,ziele:1,zielona:1,zupa:1,
+  zsiadle:1,adjika:1,ajvar:1,algi:1,anyz:1,arame:1,asiago:1,bavette:1,almonds:1};
+function brandEligible(t){
+  return t.length>=4 && /^[a-z]+$/.test(t) && !isGeneric(t) && !BRAND_STOP[t] && !SYN[t];
+}
+var BRAND={};
+ITEMS.forEach(function(it){
+  var seen={};
+  tokens(it.producer).forEach(function(t){ if(brandEligible(t)) seen[t]=1; });
+  var first=tokens(it.name)[0];
+  if(first && brandEligible(first)) seen[first]=1;
+  Object.keys(seen).forEach(function(t){
+    if(!BRAND[t]) BRAND[t]={};
+    BRAND[t][it.i]=1;
+  });
+});
+Object.keys(BRAND).forEach(function(t){
+  if(Object.keys(BRAND[t]).length>100) delete BRAND[t];
+});
+/* Detect the brand in the OCR tokens: exact, or edit distance <=1 for
+   tokens of 5+ chars (OCR reads "aipro" for "alpro"). If several brand
+   tokens appear (e.g. a distributor in the small print), the one whose
+   products best match the rest of the text wins. */
+function detectBrand(toks,scored){
+  var cand={};
+  toks.forEach(function(t){
+    if(t.length<4 || isGeneric(t)) return;
+    if(BRAND[t]){ cand[t]=3; return; }
+    if(t.length>=5){
+      Object.keys(BRAND).forEach(function(b){
+        if(b.length>=5 && Math.abs(b.length-t.length)<=1 && lev(t,b)<=1 && !cand[b]) cand[b]=1.4;
+      });
+    }
+  });
+  var names=Object.keys(cand);
+  if(!names.length) return null;
+  var best=null, bestSupport=-1, bestQuality=0, bestIdf=0;
+  names.forEach(function(b){
+    var support=0;
+    scored.forEach(function(s){ if(BRAND[b][s.it.i] && s.score>support) support=s.score; });
+    if(support>bestSupport ||
+       (support===bestSupport && (cand[b]>bestQuality ||
+        (cand[b]===bestQuality && idf(b)>bestIdf)))){
+      best=b; bestSupport=support; bestQuality=cand[b]; bestIdf=idf(b);
+    }
+  });
+  return best;
+}
 function ocrMatches(text){
   var toks=tokens(text).filter(function(t){ return t.length>=3 && !isGeneric(t) && !/^\d+$/.test(t); });
   var uniq={}; toks=toks.filter(function(t){ if(uniq[t])return false; uniq[t]=1; return true; });
   if(!toks.length) return [];
   var expanded=toks.slice();
-  toks.forEach(function(t){ if(SYN[t]) expanded=expanded.concat(SYN[t]); });
+  toks.forEach(function(t){
+    if(SYN[t]){ expanded=expanded.concat(SYN[t]); return; }
+    if(t.length>=5){
+      /* Script fonts garble flavour words ("coramel", "caramei", "cavamet"
+         for "caramel"): fuzzy-match the token against synonym keys and
+         expand the group, so the Polish name can still be reached. */
+      Object.keys(SYN).forEach(function(k){
+        if(k.length<5 || Math.abs(k.length-t.length)>2) return;
+        if(lev(t,k)<=1 || (t.length>=7 && t.charAt(0)===k.charAt(0) && lev(t,k)<=2) ||
+           k.indexOf(t)===0 || t.indexOf(k)===0){
+          expanded.push(k);
+          expanded=expanded.concat(SYN[k]);
+        }
+      });
+    }
+  });
   if(norm(text).indexOf("bez cukru")>-1) expanded.push("nieslodzone");
   var scored=[];
   for(var k=0;k<ITEMS.length;k++){
@@ -676,6 +869,10 @@ function ocrMatches(text){
                    maxExactLen:maxExactLen,maxExactIdf:maxExactIdf});
     }
   }
+  /* Brand hard constraint: a detected brand restricts candidates to that
+     brand's products only — another brand is never shown alongside it. */
+  var brand=detectBrand(toks,scored);
+  if(brand) scored=scored.filter(function(s){ return BRAND[brand][s.it.i]; });
   scored.sort(function(x,y){
     return y.nameExactHits-x.nameExactHits || y.brandHit-x.brandHit || y.hits-x.hits || y.score-x.score;
   });
@@ -683,13 +880,47 @@ function ocrMatches(text){
      at least one exact name-token hit plus either a second hit or high
      coverage by a distinctive word. A single fuzzy/generic hit — the old
      rule — produced confident false "kosher" verdicts for unrelated
-     products, which is the dangerous direction to err in. */
-  var top=scored.filter(function(s){
+     products, which is the dangerous direction to err in. Inside a
+     detected brand the bar is lower: the brand itself is the anchor, so
+     brand + one more name word (or a short name half-covered) is enough. */
+  var strong=scored.filter(function(s){
     if(s.nameHits<1) return false;
+    if(brand){
+      if(s.exactHits>=1 && s.hits>=2) return true;
+      if(s.exactHits>=1 && s.cover>=0.5 && s.maxExactLen>=5) return true;
+      return false;
+    }
     if(s.exactHits>=1 && s.score>=5 && (s.hits>=2 || (s.cover>=0.5 && s.maxExactLen>=5 && s.maxExactIdf>=4))) return true;
     if(s.exactHits===0 && s.hits>=2 && s.cover>=0.6 && s.score>=8) return true;
     return false;
-  }).slice(0,8);
+  });
+  var top=strong.slice(0,8);
+  /* Never answer "no match" when a brand was detected, even weakly or
+     fuzzily ("aipro"): if the evidence is weak or ambiguous, append the
+     brand's remaining products, best-scoring first, so the exact name can
+     be found in the list and confirmed. Candidates are not a verdict —
+     kosher is only declared after the user confirms the exact name. */
+  var weakEvidence=!top.length || top[0].nameExactHits<2 || strong.length>8;
+  if(brand && weakEvidence){
+    var inTop={};
+    top.forEach(function(s){ inTop[s.it.i]=1; });
+    var rest=scored.filter(function(s){ return !inTop[s.it.i]; });
+    var inRest={};
+    rest.forEach(function(s){ inRest[s.it.i]=1; });
+    Object.keys(BRAND[brand]).forEach(function(i){
+      i=+i;
+      if(!inTop[i] && !inRest[i]){
+        rest.push({it:ITEMS[i],score:0,hits:0,exactHits:0,nameHits:0,
+                   nameExactHits:0,brandHit:0,cover:0,maxExactLen:0,maxExactIdf:0});
+      }
+    });
+    rest.sort(function(x,y){
+      return y.score-x.score || x.it.name.localeCompare(y.it.name);
+    });
+    rest.forEach(function(s){ s.fallback=true; });
+    top=top.concat(rest.slice(0,Math.max(0,60-top.length)));
+  }
+  top.brand=brand;
   return top;
 }
 
@@ -706,10 +937,110 @@ function loadTesseract(){
   });
   return tesseractLoading;
 }
+/* Prepare the photo for OCR on-device: scale the long edge into the
+   1600-2400px range Tesseract reads best, convert to grayscale and stretch
+   contrast (1%-99% histogram). Any failure falls back to the original file. */
+function preprocessPhoto(file){
+  return new Promise(function(resolve){
+    var url;
+    try{ url=URL.createObjectURL(file); }catch(e){ resolve(file); return; }
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(!w||!h){ URL.revokeObjectURL(url); resolve(file); return; }
+        var longEdge=Math.max(w,h), scale=1;
+        if(longEdge<1600) scale=1600/longEdge;
+        else if(longEdge>2400) scale=2400/longEdge;
+        var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+        var canvas=document.createElement("canvas");
+        canvas.width=cw; canvas.height=ch;
+        var ctx=canvas.getContext("2d");
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+        ctx.drawImage(img,0,0,cw,ch);
+        var data=ctx.getImageData(0,0,cw,ch), px=data.data;
+        var hist=[], i, g;
+        for(i=0;i<256;i++) hist[i]=0;
+        for(i=0;i<px.length;i+=4){
+          g=Math.round(0.299*px[i]+0.587*px[i+1]+0.114*px[i+2]);
+          px[i]=px[i+1]=px[i+2]=g; hist[g]++;
+        }
+        var total=cw*ch, lo=0, hi=255, acc=0;
+        for(i=0;i<256;i++){ acc+=hist[i]; if(acc>=total*0.01){ lo=i; break; } }
+        acc=0;
+        for(i=255;i>=0;i--){ acc+=hist[i]; if(acc>=total*0.01){ hi=i; break; } }
+        if(hi>lo+20){
+          var f=255/(hi-lo);
+          for(i=0;i<px.length;i+=4){
+            g=Math.max(0,Math.min(255,Math.round((px[i]-lo)*f)));
+            px[i]=px[i+1]=px[i+2]=g;
+          }
+        }
+        ctx.putImageData(data,0,0);
+        URL.revokeObjectURL(url);
+        resolve(canvas);
+      }catch(e){
+        try{ URL.revokeObjectURL(url); }catch(ignore){}
+        resolve(file);
+      }
+    };
+    img.onerror=function(){
+      try{ URL.revokeObjectURL(url); }catch(e){}
+      resolve(file);
+    };
+    img.src=url;
+  });
+}
 function setProgress(pct,label){
   progress.style.display="block";
   barFill.style.width=Math.round(pct*100)+"%";
   if(label) progressLabel.textContent=label;
+}
+/* Read the photo; if the first pass finds no brand and no strong match
+   (script fonts and perspective lids often read as garbage), run a second
+   pass in sparse-text mode on the original colour photo and merge. */
+function recognizePhoto(img,file){
+  var T=window.Tesseract;
+  var logger=function(m){
+    if(m.status==="recognizing text") setProgress(0.15+m.progress*0.65,"קורא את הטקסט מהתמונה… "+Math.round(m.progress*100)+"%");
+    else if(m.status && m.status.indexOf("loading")>-1) setProgress(0.08,"מכין את קורא הטקסט (פעם ראשונה לוקח קצת זמן)…");
+  };
+  if(!T.createWorker){
+    return T.recognize(img,"eng+pol",{logger:logger}).then(function(res){
+      return (res && res.data && res.data.text) || "";
+    });
+  }
+  var worker=null;
+  return T.createWorker("eng+pol",1,{logger:logger}).then(function(w){
+    worker=w;
+    return worker.recognize(img);
+  }).then(function(res){
+    var text=(res && res.data && res.data.text) || "";
+    var m=ocrMatches(text);
+    if(m.length && (m.brand || m[0].nameExactHits>=2)) return text;
+    setProgress(0.85,"הקריאה הראשונה חלשה — מנסה קריאה נוספת…");
+    return worker.setParameters({tessedit_pageseg_mode:"11"}).then(function(){
+      return worker.recognize(file);
+    }).then(function(res2){
+      var text2=(res2 && res2.data && res2.data.text) || "";
+      return text+"\n"+text2;
+    }).catch(function(){ return text; });
+  }).then(function(text){
+    if(worker) worker.terminate();
+    return text;
+  }).catch(function(e){
+    if(worker){ try{ worker.terminate(); }catch(ignore){} }
+    throw e;
+  });
+}
+function candidateCards(matches){
+  return matches.map(function(m,idx){
+    var sep="";
+    if(m.fallback && (idx===0 || !matches[idx-1].fallback)){
+      sep='<p class="count">שאר מוצרי המותג מהרשימה — חפשו כאן את השם המדויק שעל האריזה:</p>';
+    }
+    return sep+card(m.it,true,m.it.i);
+  }).join("");
 }
 function handlePhoto(file){
   photoOut.innerHTML="";
@@ -717,22 +1048,23 @@ function handlePhoto(file){
   previewImg.src=url; preview.style.display="block";
   setProgress(0.04,"טוען את קורא הטקסט…");
   loadTesseract().then(function(){
-    setProgress(0.1,"קורא את הטקסט מהתמונה…");
-    return window.Tesseract.recognize(file,"eng+pol",{
-      logger:function(m){
-        if(m.status==="recognizing text") setProgress(0.15+m.progress*0.8,"קורא את הטקסט מהתמונה… "+Math.round(m.progress*100)+"%");
-        else if(m.status && m.status.indexOf("loading")>-1) setProgress(0.08,"מכין את קורא הטקסט (פעם ראשונה לוקח קצת זמן)…");
-      }
-    });
-  }).then(function(res){
+    setProgress(0.08,"מכין את התמונה לקריאה…");
+    return preprocessPhoto(file);
+  }).then(function(img){
+    setProgress(0.12,"קורא את הטקסט מהתמונה…");
+    return recognizePhoto(img,file);
+  }).then(function(text){
     setProgress(1,"הקריאה הסתיימה");
     setTimeout(function(){progress.style.display="none";},600);
-    var text=(res && res.data && res.data.text) || "";
     var matches=ocrMatches(text);
     var h="";
     if(matches.length){
-      h+='<p class="count">אלה המוצרים מהרשימה שהכי מתאימים למה שנקרא מהתמונה. <b>רק אם השם והיצרן זהים בדיוק</b> לאריזה שבידכם המוצר כשר לפי הרשימה, בתנאים שכתובים בתוצאה. אם אין התאמה מדויקת — התעלמו מהתוצאות וחפשו לפי שם.</p>';
-      h+=matches.map(function(m){return card(m.it,true,m.it.i);}).join("");
+      if(matches.brand){
+        h+='<p class="count">זוהה המותג <b dir="ltr">'+esc(matches.brand)+'</b> מהתמונה, ולכן מוצגים רק מוצרי המותג הזה מהרשימה, מהמתאים ביותר למה שנקרא. <b>רק אם השם והיצרן זהים בדיוק</b> לאריזה שבידכם המוצר כשר לפי הרשימה, בתנאים שכתובים בתוצאה.</p>';
+      }else{
+        h+='<p class="count">אלה המוצרים מהרשימה שהכי מתאימים למה שנקרא מהתמונה. <b>רק אם השם והיצרן זהים בדיוק</b> לאריזה שבידכם המוצר כשר לפי הרשימה, בתנאים שכתובים בתוצאה. אם אין התאמה מדויקת — התעלמו מהתוצאות וחפשו לפי שם.</p>';
+      }
+      h+=candidateCards(matches);
     }else{
       h+='<div class="empty"><div class="big">לא נמצאה התאמה ברשימה</div>'+
         '<p>מהטקסט שנקרא מהתמונה לא נמצא מוצר מתאים ברשימת Koszerna Polska. <b>זה לא אומר בהכרח שהמוצר לא כשר</b> — ייתכן שהוא לא ברשימה, או שהצילום לא היה חד מספיק.</p>'+
@@ -935,7 +1267,7 @@ function onEan(raw){
       var h='<p class="count">לפי הברקוד, המוצר הוא: <b dir="ltr">'+esc((p.brands?p.brands+" — ":"")+displayName)+'</b></p>';
       if(matches.length){
         h+='<p class="count">אלה המועמדים מהרשימה. <b>רק אם השם והיצרן זהים בדיוק</b> לאריזה שבידכם, לחצו «זה המוצר בדיוק» — אז המוצר כשר לפי הרשימה, בתנאים שכתובים בתוצאה, והברקוד יישמר לזיהוי מידי בפעם הבאה.</p>';
-        h+=matches.map(function(m){return card(m.it,true,m.it.i);}).join("");
+        h+=candidateCards(matches);
       }else{
         h+='<div class="empty"><div class="big">לא נמצא ברשימה</div>'+
           '<p>המוצר שזוהה מהברקוד לא נמצא ברשימת Koszerna Polska. <b>זה לא אומר בהכרח שהוא לא כשר</b> — רק שהוא לא נכלל ברשימה הזאת.</p>'+
