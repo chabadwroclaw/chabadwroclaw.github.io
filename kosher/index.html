@@ -62,6 +62,17 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
 .seg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;min-height:36px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .count{color:var(--muted);margin:14px 2px 10px;font-size:.95rem}
+/* Search UX: while searching, results sit immediately under the search bar */
+#panelSearch{display:flex;flex-direction:column}
+#panelSearch[hidden]{display:none}
+#panelSearch .searchbox{order:1}
+#panelSearch .hint{order:2}
+#panelSearch .examples{order:3}
+#panelSearch .filters{order:4}
+#panelSearch #searchOut{order:5}
+#panelSearch.searching .hint,#panelSearch.searching .examples{display:none}
+#panelSearch.searching #searchOut{order:2}
+#panelSearch.searching .filters{order:3;margin-top:20px}
 .count b{color:var(--ink)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;box-shadow:var(--shadow)}
 .card .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -557,6 +568,8 @@ function runSearch(){
   shown=30;
   var q=qEl.value.trim();
   clearBtn.style.display=q?"block":"none";
+  document.getElementById("panelSearch").classList.toggle("searching",
+    !!(q || browseCat>=0 || parseInt(catSel.value,10)>=0 || pdFilter));
   if(!q && browseCat<0 && parseInt(catSel.value,10)<0 && !pdFilter){
     mode="browse"; outEl.innerHTML=browseHtml(); bindCats(); return;
   }
@@ -587,7 +600,7 @@ function bindCats(){
   });});
 }
 var debounce=null;
-qEl.addEventListener("input",function(){ browseCat=-1; clearTimeout(debounce); debounce=setTimeout(runSearch,160); });
+qEl.addEventListener("input",function(){ browseCat=-1; document.getElementById("panelSearch").classList.toggle("searching",!!qEl.value.trim()); clearTimeout(debounce); debounce=setTimeout(runSearch,160); });
 clearBtn.addEventListener("click",function(){ qEl.value=""; browseCat=-1; runSearch(); qEl.focus(); });
 catSel.addEventListener("change",function(){ browseCat=parseInt(catSel.value,10); runSearch(); });
 document.querySelectorAll(".seg button").forEach(function(b){
