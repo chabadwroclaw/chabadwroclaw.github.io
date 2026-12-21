@@ -669,11 +669,68 @@ function bcNorm(s){
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 }
-var BC_STOP={o:1,z:1,ze:1,i:1,w:1,na:1,do:1,the:1,of:1,with:1,and:1,smak:1,smaku:1,taste:1,flavour:1,flavor:1};
+var BC_STOP={o:1,z:1,ze:1,i:1,w:1,na:1,do:1,the:1,of:1,with:1,and:1,smak:1,smaku:1,taste:1,flavour:1,flavor:1,bez:1};
 function bcIsQty(t){ return /^\d+(g|kg|ml|l|cl|szt|pack|pcs)?$/.test(t)||["g","kg","ml","l","cl"].indexOf(t)>-1; }
 function bcTokens(s){
   var n=bcNorm(s); if(!n) return [];
   return n.split(" ").filter(function(t){ return t.length>=2&&!BC_STOP[t]&&!bcIsQty(t); });
+}
+/* English / spelling variants mapped to the Polish list wording.
+   Canonicalisation is for matching only; the card always shows the
+   exact name from the list, and an exact verdict still requires the
+   whole core name to agree (see bcMatch). */
+var BC_SYN={caramel:"karmel",chocolate:"czekolada",milk:"mleko",soy:"soja",soya:"soja",
+  yogurt:"jogurt",yoghurt:"jogurt",cheese:"ser",butter:"maslo",cream:"smietanka",
+  vanilla:"wanilia",strawberry:"truskawka",coffee:"kawa",tea:"herbata",
+  sugar:"cukier",honey:"miod",jam:"dzem",juice:"sok",water:"woda",rice:"ryz",
+  pasta:"makaron",flour:"maka",oil:"olej",olive:"oliwa",tuna:"tunczyk",
+  salmon:"losos",herring:"sledz",beer:"piwo",wine:"wino",vodka:"wodka",
+  cookie:"ciastka",cookies:"ciastka",wafer:"wafel",wafers:"wafel",candy:"cukierki",
+  nuts:"orzechy",peanut:"orzeszki",peanuts:"orzeszki",almond:"migdaly",almonds:"migdaly",
+  coconut:"kokos",lemon:"cytryna",orange:"pomarancza",apple:"jablko",banana:"banan",
+  oat:"owies",oats:"owies",dessert:"deser",pudding:"deser",drink:"napoj",beverage:"napoj",
+  grape:"winogronowy",cherry:"wisnia",raspberry:"malina",blueberry:"borowka",
+  peach:"brzoskwinia",pear:"gruszka",pineapple:"ananas",mango:"mango",
+  hazelnut:"laskowe",walnut:"wloskie",cashew:"nerkowca",sesame:"sezam",
+  sunflower:"slonecznikowy",rapeseed:"rzepakowy",vinegar:"ocet",mustard:"musztarda",
+  ketchup:"keczup",mayonnaise:"majonez",sauce:"sos",soup:"zupa",bread:"chleb",
+  crackers:"krakersy",chips:"chipsy",pretzel:"precle",muesli:"musli",
+  granola:"granola",cornflakes:"platki",cereal:"platki",cocoa:"kakao",
+  mild:"lagodny",spicy:"pikantny",hot:"pikantny",sweet:"slodki",sour:"kwasny",
+  smoked:"wedzony",salted:"solony",roasted:"prazony",dried:"suszony",
+  frozen:"mrozony",fresh:"swiezy",tomato:"pomidor",tomatoes:"pomidory",
+  blackberry:"jezyna",currant:"porzeczka",grapefruit:"grejpfrut",lime:"limonka",
+  mint:"mieta",cinnamon:"cynamon",ginger:"imbir",garlic:"czosnek",onion:"cebula",
+  herbs:"ziola",herbal:"ziolowy",sparkling:"gazowana",still:"niegazowana",
+  white:"bialy",black:"czarny",red:"czerwony",green:"zielony",brown:"brazowy",
+  whole:"caly",ground:"mielony",instant:"rozpuszczalny",natural:"naturalny",
+  seeds:"ziarna",seed:"ziarna",grain:"ziarna",grains:"ziarna",powder:"proszek",
+  flakes:"platki",groats:"kasza",buckwheat:"gryczana",millet:"jaglana",
+  barley:"jeczmienna",wheat:"pszenna",rye:"zytnia",potato:"ziemniaczana",
+  corn:"kukurydziana",spelt:"orkiszowa",lentils:"soczewica",beans:"fasola",
+  peas:"groch",chickpeas:"ciecierzyca",quinoa:"komosa",poppy:"mak",
+  pumpkin:"dynia"};
+function bcStem(t){
+  var s=t.replace(/(iowego|iowej|iowym|iowych|iowy|iowa|iowe)$/,"");
+  if(s.length>=4&&s!==t) return s;
+  s=t.replace(/(owego|owej|owym|owych|owy|owa|owe)$/,"");
+  if(s.length>=4&&s!==t) return s;
+  s=t.replace(/(ego|ej|ym|ych|emu)$/,"");
+  if(s.length>=4&&s!==t) return s;
+  if(t.length>=6&&/[yaeio]$/.test(t)) return t.slice(0,-1);
+  return t;
+}
+function bcCanonical(t){
+  if(BC_SYN[t]) return bcStem(BC_SYN[t]);
+  return bcStem(t);
+}
+function bcCanonTokens(s){
+  var out=[];
+  bcTokens(s).forEach(function(t){
+    var c=bcCanonical(t);
+    if(out.indexOf(c)<0) out.push(c);
+  });
+  return out;
 }
 var BC_GENERIC={};
 ["mleko","milk","woda","water","sok","juice","herbata","tea","kawa","coffee",
@@ -681,99 +738,125 @@ var BC_GENERIC={};
  "makaron","pasta","ser","cheese","jogurt","yogurt","maslo","butter","dzem","jam",
  "miod","honey","piwo","beer","wino","wine","czekolada","chocolate","ciastka",
  "cookies","napoj","drink","produkt","product","naturalny","natural","klasyczny",
- "classic","oryginalny","original","premium","bio","eko","organic","light"]
- .forEach(function(w){BC_GENERIC[w]=1;});
-var BC_GENERIC_PRODUCERS={"":1,"every producer":1,"all producers":1,"any producer":1,
-  "rozni producenci":1,"rozne":1,"wszyscy producenci":1,"kazdy producent":1};
-var BC_SYN={caramel:"karmel",chocolate:"czekolada",milk:"mleko",soy:"soja",soya:"soja",
-  yogurt:"jogurt",yoghurt:"jogurt",cheese:"ser",butter:"maslo",cream:"smietanka",
-  vanilla:"wanilia",strawberry:"truskawka",coffee:"kawa",tea:"herbata",
-  sugar:"cukier",honey:"miod",jam:"dzem",juice:"sok",water:"woda",rice:"ryz",
-  pasta:"makaron",flour:"maka",oil:"olej",olive:"oliwa",tuna:"tunczyk",
-  salmon:"losos",herring:"sledz",beer:"piwo",wine:"wino",vodka:"wodka",
-  cookie:"ciastka",cookies:"ciastka",biscuit:"herbatniki",biscuits:"herbatniki",
-  wafer:"wafel",wafers:"wafel",candy:"cukierki",nuts:"orzechy",peanut:"orzeszki",
-  peanuts:"orzeszki",almond:"migdaly",almonds:"migdaly",coconut:"kokos",
-  lemon:"cytryna",orange:"pomarancza",apple:"jablko",banana:"banan",oat:"owies",
-  oats:"owies",dessert:"deser",pudding:"deser",drink:"napoj",beverage:"napoj",
-  grape:"winogronowy",cherry:"wisnia",raspberry:"malina",blueberry:"borowka",
-  peach:"brzoskwinia",pear:"gruszka",pineapple:"ananas",mango:"mango",
-  hazelnut:"laskowe",walnut:"wloskie",cashew:"nerkowca",sesame:"sezam",
-  sunflower:"slonecznikowy",rapeseed:"rzepakowy",vinegar:"ocet",mustard:"musztarda",
-  ketchup:"ketchup",mayonnaise:"majonez",sauce:"sos",soup:"zupa",bread:"chleb",
-  crackers:"krakersy",chips:"chipsy",pretzel:"precle",muesli:"musli",
-  granola:"granola",cornflakes:"platki",cereal:"platki",cocoa:"kakao"};
-function bcCanonical(t){
-  if(BC_SYN[t]) return BC_SYN[t];
-  var stemmed=t.replace(/(owego|owej|owym|owych|owy|owa|owe|ego|ej)$/,"");
-  return stemmed.length>=4?stemmed:t;
+ "classic","oryginalny","original","premium","bio","eko","organic","light",
+ "keczup","ketchup","majonez","musztarda","sos","kasza","platki","ziarna"]
+ .forEach(function(w){BC_GENERIC[bcCanonical(w)]=1;});
+/* Words that may appear on the packaging / in the database without
+   changing which product it is. Extra tokens beyond these (a flavour,
+   "zero", a different variant) block an exact verdict. */
+var BC_DESCRIPTOR={};
+["napoj","gazowana","gazowany","niegazowana","niegazowany","pomidor","pomidory",
+ "produkt","spozywczy","butelka","puszka","sloik","karton","opakowanie","torebka"]
+ .forEach(function(w){BC_DESCRIPTOR[bcCanonical(w)]=1;});
+var BC_COMPANY={sp:1,zoo:1,sa:1,ltd:1,inc:1,gmbh:1,bv:1,nv:1,oy:1,ab:1,sro:1,kft:1,
+  polska:1,poland:1,group:1,grupa:1,foods:1,food:1,international:1,europe:1,europa:1,
+  company:1,co:1,kg:1,ag:1,plc:1,llc:1};
+/* List entries that describe a rule, not one named product. They can
+   be shown as candidates, never declared exact from a barcode name. */
+var BC_DESCRIPTIVE={all:1,every:1,only:1,without:1,additives:1,flavored:1,flavoured:1,
+  kazdy:1,dodatkow:1};
+var BC_PAREN={wszystki:1,rodzaj:1,odmian:1,typy:1,all:1,types:1,kinds:1};
+function bcProducerTokens(it){
+  if(!it.producer||it.producer==="כל יצרן") return [];
+  return bcCanonTokens(it.producer).filter(function(t){
+    return t.length>=3&&!BC_COMPANY[t];
+  });
 }
-function bcBrandMatches(it,brandTokens,nameTokens){
-  if(BC_GENERIC_PRODUCERS[bcNorm(it.producer)]) return false;
-  var producerTokens=bcTokens(it.producer).filter(function(t){return t.length>=3;});
-  if(!producerTokens.length) return false;
-  var hay={};
-  brandTokens.concat(nameTokens).forEach(function(t){hay[t]=1;});
-  return producerTokens.some(function(t){return !!hay[t];});
-}
+function bcKey(ts){ return ts.slice().sort().join(" "); }
+function bcSubset(a,b){ return a.every(function(t){return b.indexOf(t)>-1;}); }
+
 function bcMatch(offNames,offBrand){
-  var brandTokens=bcTokens(offBrand);
-  var nameTokenSets=offNames.map(bcTokens).filter(function(t){return t.length>0;});
-  if(!nameTokenSets.length) return {verdict:"not_in_list",matched:null,candidates:[]};
+  var brandTokens=bcCanonTokens(offBrand);
+  var nameSets=offNames.map(bcCanonTokens).filter(function(t){return t.length>0;});
+  if(!nameSets.length) return {verdict:"not_in_list",matched:null,candidates:[]};
   var allNameTokens=[];
-  nameTokenSets.forEach(function(ts){ts.forEach(function(t){
+  nameSets.forEach(function(ts){ts.forEach(function(t){
     if(allNameTokens.indexOf(t)<0) allNameTokens.push(t);});});
-  var brandSet={}; brandTokens.forEach(function(t){brandSet[t]=1;});
   var scored=[];
   ITEMS.forEach(function(it){
-    if(!bcBrandMatches(it,brandTokens,allNameTokens)) return;
-    var listTokens=bcTokens(it.name);
-    if(!listTokens.length) return;
-    var producerSet={}; bcTokens(it.producer).forEach(function(t){producerSet[t]=1;});
-    function strip(ts){ return ts.filter(function(t){return !brandSet[t]&&!producerSet[t];}); }
-    var listCore=strip(listTokens);
-    var exact=false;
-    nameTokenSets.forEach(function(nameTokens){
-      var nameCore=strip(nameTokens);
-      function key(ts){
-        var u=[]; ts.forEach(function(t){if(u.indexOf(t)<0)u.push(t);});
-        return u.sort().join(" ");
-      }
-      /* Product name identical to the producer name (e.g. Coca Cola,
-         producer Coca Cola): stripping the producer leaves no core,
-         so compare the full unstripped name as well. */
-      if(key(listTokens)===key(nameTokens)&&
-         (listTokens.length>=2||listTokens[0].length>=5)) exact=true;
-      if(!listCore.length||!nameCore.length) return;
-      if(key(listCore)===key(nameCore)&&
-         (listCore.length>=2||listCore[0].length>=5)) exact=true;
-    });
-    if(exact){ scored.push({it:it,score:1,exact:true}); return; }
-    if(!listCore.length){
-      /* Longer variant of a name==producer product (e.g. Coca Cola
-         Zero): possible candidate only, never an exact verdict. */
-      var allIn=listTokens.every(function(t){
-        return allNameTokens.indexOf(t)>-1; });
-      if(allIn) scored.push({it:it,score:0.5,exact:false});
-      return;
+    if(!it._bc){
+      var lt=bcCanonTokens(it.name), pt=bcProducerTokens(it);
+      it._bc={list:lt,producer:pt,
+        clean:lt.filter(function(t){return !BC_PAREN[t];}),
+        core:lt.filter(function(t){return pt.indexOf(t)<0&&!BC_PAREN[t];}),
+        descriptive:lt.some(function(t){return !!BC_DESCRIPTIVE[t];}),
+        genericOnly:lt.length>0&&lt.every(function(t){
+          return !!BC_GENERIC[t]||t.length<4;})};
     }
-    var offCanon={}; allNameTokens.forEach(function(t){offCanon[bcCanonical(t)]=1;});
-    var listCanon=[];
-    listCore.forEach(function(t){var c=bcCanonical(t);
-      if(listCanon.indexOf(c)<0) listCanon.push(c);});
-    if(!listCanon.length) return;
-    var overlap=listCanon.filter(function(t){return !!offCanon[t];});
-    var distinctive=overlap.filter(function(t){return !BC_GENERIC[t]&&t.length>=4;});
-    if(!distinctive.length&&overlap.length<2) return;
-    var score=overlap.length/listCanon.length;
-    if(score>=0.34) scored.push({it:it,score:score,exact:false});
+    var B=it._bc;
+    if(!B.list.length) return;
+    var brandMatch=B.producer.length>0&&B.producer.some(function(t){
+      return brandTokens.indexOf(t)>-1||allNameTokens.indexOf(t)>-1;});
+    var brandInBrand=B.producer.length>0&&B.producer.some(function(t){
+      return brandTokens.indexOf(t)>-1;});
+    /* The database brand is a different producer than the list entry:
+       never exact (e.g. Heinz ketchup vs the Pudliszki entry), but the
+       entry may still be shown as a candidate to verify. */
+    var brandConflict=brandTokens.length>0&&B.producer.length>0&&!brandInBrand&&
+      !bcSubset(B.producer,allNameTokens);
+    var exact=false,bestScore=0;
+    nameSets.forEach(function(nameTokens){
+      var coreOff=nameTokens.filter(function(t){
+        return brandTokens.indexOf(t)<0&&B.producer.indexOf(t)<0;});
+      /* Exact: whole name agrees (covers name==producer like Coca Cola,
+         empty-producer wines, any-producer generics like Mąka pszenna),
+         or core name agrees with the brand confirmed, or the only extra
+         database words are packaging descriptors. A flavour/variant
+         word ("zero", "cherry") always blocks exact. */
+      if(!brandConflict&&!B.descriptive){
+        if((bcKey(B.list)===bcKey(nameTokens)||bcKey(B.clean)===bcKey(nameTokens))&&
+           (!B.genericOnly||brandMatch)) exact=true;
+        if(B.core.length&&coreOff.length&&bcKey(B.core)===bcKey(coreOff)&&
+           (brandMatch||!B.producer.length)&&
+           (B.core.length>=2||B.core[0].length>=5||
+            B.core.some(function(t){return !BC_GENERIC[t];}))) exact=true;
+        if(B.core.length&&bcSubset(B.core,coreOff)){
+          var extra=coreOff.filter(function(t){return B.core.indexOf(t)<0;});
+          if(extra.length&&extra.every(function(t){return !!BC_DESCRIPTOR[t];})&&
+             (brandMatch||!B.producer.length||bcSubset(B.producer,nameTokens)))
+            exact=true;
+        }
+      }
+      /* Candidate score: how much of the list core name is present,
+         how much of the database name it explains, brand agreement. */
+      var coreList=B.core.length?B.core:B.list;
+      var overlap=coreList.filter(function(t){return coreOff.indexOf(t)>-1;});
+      if(!overlap.length)
+        overlap=B.list.filter(function(t){return nameTokens.indexOf(t)>-1;});
+      var distinctive=overlap.filter(function(t){
+        return !BC_GENERIC[t]&&t.length>=4;});
+      if(!distinctive.length&&!(brandMatch&&overlap.length)) return;
+      var recall=overlap.length/Math.max(coreList.length,1);
+      var precision=overlap.length/Math.max(coreOff.length,1);
+      var score=0.55*recall+0.35*precision+(brandMatch?0.15:0)-
+        (brandConflict?0.25:0);
+      if(score>bestScore) bestScore=score;
+    });
+    if(exact){ scored.push({it:it,score:2,exact:true,brandMatch:brandMatch}); return; }
+    if(bestScore>=0.35) scored.push({it:it,score:bestScore,exact:false});
   });
   var exacts=scored.filter(function(s){return s.exact;});
-  if(exacts.length===1) return {verdict:"exact",matched:exacts[0].it,candidates:[]};
-  if(exacts.length>1) return {verdict:"possible",matched:null,
-    candidates:exacts.slice(0,6).map(function(s){return s.it;})};
-  var candidates=scored.sort(function(a,b){return b.score-a.score;})
-    .slice(0,6).map(function(s){return s.it;});
+  if(exacts.length){
+    var groups={};
+    exacts.forEach(function(s){
+      var it=s.it;
+      groups[[it.name,it.producer,it.cert,it.pd,it.sws,it.avail].join("|")]=s;
+    });
+    var uniq=Object.keys(groups).map(function(k){return groups[k];});
+    if(uniq.length>1){
+      var branded=uniq.filter(function(s){return s.brandMatch;});
+      if(branded.length===1) uniq=branded;
+    }
+    if(uniq.length===1) return {verdict:"exact",matched:uniq[0].it,candidates:[]};
+    return {verdict:"possible",matched:null,
+      candidates:uniq.slice(0,6).map(function(s){return s.it;})};
+  }
+  var seen={},candidates=[];
+  scored.sort(function(a,b){return b.score-a.score;}).forEach(function(s){
+    var k=s.it.name+"|"+s.it.producer;
+    if(seen[k]||candidates.length>=6) return;
+    seen[k]=1; candidates.push(s.it);
+  });
   if(candidates.length) return {verdict:"possible",matched:null,candidates:candidates};
   return {verdict:"not_in_list",matched:null,candidates:[]};
 }
@@ -787,7 +870,7 @@ function bcMatch(offNames,offBrand){
    so later food mirrors are skipped; a host that fails or times out
    falls through to the next. Never fail silently. */
 function bcFetchProduct(host,ean){
-  var fields="code,product_name,product_name_pl,product_name_en,generic_name,brands,quantity,image_front_url,countries_tags";
+  var fields="code,product_name,product_name_pl,product_name_en,generic_name,generic_name_pl,generic_name_en,abbreviated_product_name,brands,brands_tags,quantity,image_front_url,countries_tags";
   var url="https://"+host+"/api/v2/product/"+encodeURIComponent(ean)+".json?fields="+fields;
   var ctrl=("AbortController" in window)?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):null;
@@ -800,11 +883,15 @@ function bcFetchProduct(host,ean){
     if(!data||data.status!==1||!data.product) return null;
     var p=data.product;
     function str(k){ return typeof p[k]==="string"?p[k].trim():""; }
-    var names=[str("product_name_pl"),str("product_name"),str("product_name_en"),str("generic_name")]
+    var names=[str("product_name_pl"),str("product_name"),str("product_name_en"),str("generic_name_pl"),str("generic_name"),str("generic_name_en"),str("abbreviated_product_name")]
       .filter(function(s,i,a){return s&&a.indexOf(s)===i;});
     var countries=Array.isArray(p.countries_tags)
       ?p.countries_tags.map(function(c){return String(c).replace(/^[a-z]{2}:/,"");}).join(", "):"";
-    return {name:names[0]||"",names:names,brand:str("brands"),
+    var brand=str("brands");
+    if(!brand&&Array.isArray(p.brands_tags))
+      brand=p.brands_tags.map(function(b){
+        return String(b).replace(/^[a-z]{2}:/,"").replace(/-/g," ");}).join(", ");
+    return {name:names[0]||"",names:names,brand:brand,
       quantity:str("quantity"),countries:countries,image:str("image_front_url")};
   },function(err){
     if(timer) clearTimeout(timer);
