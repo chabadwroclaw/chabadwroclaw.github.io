@@ -735,15 +735,28 @@ function bcMatch(offNames,offBrand){
     var exact=false;
     nameTokenSets.forEach(function(nameTokens){
       var nameCore=strip(nameTokens);
-      if(!listCore.length||!nameCore.length) return;
       function key(ts){
         var u=[]; ts.forEach(function(t){if(u.indexOf(t)<0)u.push(t);});
         return u.sort().join(" ");
       }
+      /* Product name identical to the producer name (e.g. Coca Cola,
+         producer Coca Cola): stripping the producer leaves no core,
+         so compare the full unstripped name as well. */
+      if(key(listTokens)===key(nameTokens)&&
+         (listTokens.length>=2||listTokens[0].length>=5)) exact=true;
+      if(!listCore.length||!nameCore.length) return;
       if(key(listCore)===key(nameCore)&&
          (listCore.length>=2||listCore[0].length>=5)) exact=true;
     });
     if(exact){ scored.push({it:it,score:1,exact:true}); return; }
+    if(!listCore.length){
+      /* Longer variant of a name==producer product (e.g. Coca Cola
+         Zero): possible candidate only, never an exact verdict. */
+      var allIn=listTokens.every(function(t){
+        return allNameTokens.indexOf(t)>-1; });
+      if(allIn) scored.push({it:it,score:0.5,exact:false});
+      return;
+    }
     var offCanon={}; allNameTokens.forEach(function(t){offCanon[bcCanonical(t)]=1;});
     var listCanon=[];
     listCore.forEach(function(t){var c=bcCanonical(t);
