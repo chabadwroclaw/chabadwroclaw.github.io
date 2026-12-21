@@ -188,39 +188,52 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
 .hero-chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:.9rem;font-weight:600}
 .clarify{background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--amber);border-radius:12px;padding:11px 14px;margin:0 0 10px;font-size:.93rem;line-height:1.55;color:var(--muted)}
 .clarify b{color:var(--amber)}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.topbar .home-link{margin:0}
+.lang-switch{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.lang-switch button{border:0;background:transparent;border-radius:999px;padding:8px 14px;min-height:38px;font-weight:700;color:var(--muted)}
+.lang-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+html[dir="ltr"] .searchbox input{padding:16px 44px 16px 48px}
 </style>
 </head>
 <body>
 <main class="wrap">
+  <div class="topbar">
   <a class="home-link" href="https://chabadwroclaw.com/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-    לאתר חב״ד ורוצלב
+    <span id="homeText">לאתר חב״ד ורוצלב</span>
   </a>
+  <div class="lang-switch" role="group" aria-label="שפה / Język / Language">
+    <button type="button" data-lang="he" aria-pressed="true">עברית</button>
+    <button type="button" data-lang="pl" aria-pressed="false">Polski</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  </div>
   <header class="hero">
-    <h1>רשימת מוצרים כשרים בפולין</h1>
-    <p class="hero-sub">בדיקה מהירה מול רשימת <b>Koszerna Polska</b>, בפיקוח הרב הראשי לפולין מיכאל שודריך.</p>
+    <h1 id="heroTitle">רשימת מוצרים כשרים בפולין</h1>
+    <p class="hero-sub" id="heroSub">בדיקה מהירה מול רשימת <b>Koszerna Polska</b>, בפיקוח הרב הראשי לפולין מיכאל שודריך.</p>
     <div class="hero-chips">
-      <span class="hero-chip"><b>2,019</b> מוצרים ברשימה</span>
-      <span class="hero-chip">כל מוצרי החלב — חלב נכרי</span>
-      <span class="hero-chip">ל־1,346 מוצרים יש תמונת אריזה</span>
+      <span class="hero-chip" id="chip1"><b>2,019</b> מוצרים ברשימה</span>
+      <span class="hero-chip" id="chip2">כל מוצרי החלב — חלב נכרי</span>
+      <span class="hero-chip" id="chip3">ל־1,346 מוצרים יש תמונת אריזה</span>
     </div>
   </header>
-  <div class="clarify"><b>שימו לב!</b> הכשרות חלה אך ורק על המוצר ששמו מופיע ברשימה בפולנית, בדיוק כפי שהוא כתוב שם. אין להסיק מכך שמוצרים דומים, טעמים אחרים או גדלים אחרים של אותו מותג כשרים אף הם. לפני הרכישה, יש לוודא שהשם המופיע על גבי האריזה זהה לחלוטין לשם המופיע ברשימה.</div>
-  <div class="clarify"><b>שימו לב:</b> איננו מתחייבים על רמת הכשרות של כל מוצר. יש לקחת בחשבון שיש מוצרים שרמת הכשרות שלהם נמוכה יותר ויש מוצרים שרמת הכשרות שלהם גבוהה יותר, והשימוש ברשימה הוא על האחריות האישית של המשתמש בלבד. מי שרוצה לברר על מוצר ספציפי מוזמן לפנות אלינו בוואטסאפ בלבד: <a href="https://wa.me/48722013585" target="_blank" rel="noopener" dir="ltr" style="color:inherit;font-weight:700">+48 722 013 585</a>.</div>
+  <div class="clarify" id="clarify1"><b>שימו לב!</b> הכשרות חלה אך ורק על המוצר ששמו מופיע ברשימה בפולנית, בדיוק כפי שהוא כתוב שם. אין להסיק מכך שמוצרים דומים, טעמים אחרים או גדלים אחרים של אותו מותג כשרים אף הם. לפני הרכישה, יש לוודא שהשם המופיע על גבי האריזה זהה לחלוטין לשם המופיע ברשימה.</div>
+  <div class="clarify" id="clarify2"><b>שימו לב:</b> איננו מתחייבים על רמת הכשרות של כל מוצר. יש לקחת בחשבון שיש מוצרים שרמת הכשרות שלהם נמוכה יותר ויש מוצרים שרמת הכשרות שלהם גבוהה יותר, והשימוש ברשימה הוא על האחריות האישית של המשתמש בלבד. מי שרוצה לברר על מוצר ספציפי מוזמן לפנות אלינו בוואטסאפ בלבד: <a href="https://wa.me/48722013585" target="_blank" rel="noopener" dir="ltr" style="color:inherit;font-weight:700">+48 722 013 585</a>.</div>
 
-  <div class="tabs" role="tablist" aria-label="חיפוש או סריקת ברקוד">
+  <div class="tabs" role="tablist" id="tabsBar" aria-label="חיפוש או סריקת ברקוד">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="panelSearch">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      חיפוש
+      <span id="tabSearchText">חיפוש</span>
     </button>
     <button type="button" role="tab" id="tabBarcode" aria-selected="false" aria-controls="panelBarcode">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>
-      סריקת ברקוד
+      <span id="tabBarcodeText">סריקת ברקוד</span>
     </button>
   </div>
 
   <section id="panelBarcode" role="tabpanel" aria-labelledby="tabBarcode" hidden>
-    <p class="bc-note">סרקו את הברקוד שעל האריזה. המוצר יזוהה במאגר Open Food Facts ויושווה לרשימת הכשרות. <b>כשר רק אם השם הפולני המדויק שעל האריזה זהה לשם שברשימה.</b></p>
+    <p class="bc-note" id="bcNote">סרקו את הברקוד שעל האריזה. המוצר יזוהה במאגר Open Food Facts ויושווה לרשימת הכשרות. <b>כשר רק אם השם הפולני המדויק שעל האריזה זהה לשם שברשימה.</b></p>
     <div class="bc-view" id="bcView" hidden>
       <video id="bcVideo" playsinline muted></video>
       <div class="bc-frame" id="bcFrame" aria-hidden="true"></div>
@@ -228,7 +241,7 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
     </div>
     <button type="button" class="bc-scan" id="bcStart">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>
-      סרקו מוצר
+      <span id="bcScanText">סרקו מוצר</span>
     </button>
     <div class="bc-row" id="bcControls" hidden>
       <button type="button" class="bc-scan" id="bcNext">סרקו מוצר נוסף</button>
@@ -237,7 +250,7 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
     </div>
     <p class="bc-err" id="bcCamErr" role="alert" hidden></p>
     <div class="bc-manual">
-      <label for="bcEan">או הקלידו את מספר הברקוד ידנית</label>
+      <label for="bcEan" id="bcManualLabel">או הקלידו את מספר הברקוד ידנית</label>
       <div class="row">
         <input id="bcEan" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="5901234123457">
         <button type="button" class="bc-check" id="bcCheck">בדקו</button>
@@ -255,22 +268,22 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
         placeholder="חפשו מוצר או יצרן…">
       <button class="clear" id="clearQ" aria-label="ניקוי החיפוש">✕</button>
     </div>
-    <p class="hint">אפשר להקליד רק חלק מהשם, בלי סימני פולנית — למשל <span dir="ltr">miod</span> במקום <span dir="ltr">miód</span>. החיפוש בודק גם את שם היצרן.</p>
+    <p class="hint" id="searchHint">אפשר להקליד רק חלק מהשם, בלי סימני פולנית — למשל <span dir="ltr">miod</span> במקום <span dir="ltr">miód</span>. החיפוש בודק גם את שם היצרן.</p>
     <div class="examples">
-      <span>לדוגמה:</span>
+      <span id="examplesLabel">לדוגמה:</span>
       <button class="chip" data-ex="Wawel">Wawel</button>
       <button class="chip" data-ex="Coca-Cola">Coca-Cola</button>
-      <button class="chip" data-ex="miod">miód (דבש)</button>
-      <button class="chip" data-ex="czekolada">czekolada (שוקולד)</button>
+      <button class="chip" data-ex="miod" id="exHoney">miód (דבש)</button>
+      <button class="chip" data-ex="czekolada" id="exChoc">czekolada (שוקולד)</button>
       <button class="chip" data-ex="Wyborowa">Wyborowa</button>
     </div>
 
     <div class="filters">
       <select id="catSel" aria-label="קטגוריה"></select>
-      <div class="seg" role="group" aria-label="פרווה או חלבי">
-        <button data-pd="" aria-pressed="true">הכול</button>
-        <button data-pd="P" aria-pressed="false">פרווה</button>
-        <button data-pd="D" aria-pressed="false">חלבי</button>
+      <div class="seg" role="group" id="segBar" aria-label="פרווה או חלבי">
+        <button data-pd="" aria-pressed="true" id="segAll">הכול</button>
+        <button data-pd="P" aria-pressed="false" id="segP">פרווה</button>
+        <button data-pd="D" aria-pressed="false" id="segD">חלבי</button>
       </div>
     </div>
 
@@ -278,7 +291,7 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
   </section>
 
   <section class="rules">
-    <h2>כללים חשובים מהרשימה</h2>
+    <h2 id="rulesTitle">כללים חשובים מהרשימה</h2>
     <ul>
       <li><b>רק המוצר הספציפי עם השם המדויק בפולנית כשר.</b> טעם אחר, גודל אחר או מוצר דומה של אותו מותג — לא בהכרח כשרים. השם על האריזה חייב להתאים בדיוק לשם שברשימה.</li>
       <li><b>מוצר שלא נמצא ברשימה — זה לא אומר בהכרח שהוא לא כשר.</b> זה אומר רק שהוא לא נבדק או לא נכלל ברשימה הזאת.</li>
@@ -288,11 +301,11 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
       <li><b>בירה</b> בלי טעמים ובלי תוספות, ו<b>וודקה נקייה</b> בלי תוספות — כשרות מכל יצרן. וודקה מענבים אינה כשרה.</li>
       <li>הרשימה מתעדכנת. לפני קנייה חשובה כדאי לוודא מול העדכונים באתר <a href="https://www.koszernapolska.pl" target="_blank" rel="noopener">koszernapolska.pl</a>.</li>
     </ul>
-    <p class="src">המקור: «List of Kosher Products Available in Poland», שנערכה בפיקוח הרב הראשי לפולין מיכאל שודריך. שמות המוצרים והיצרנים מוצגים כפי שהם ברשימה, ומספר העמוד בכל תוצאה הוא העמוד ברשימה המקורית.</p>
+    <p class="src" id="srcLine">המקור: «List of Kosher Products Available in Poland», שנערכה בפיקוח הרב הראשי לפולין מיכאל שודריך. שמות המוצרים והיצרנים מוצגים כפי שהם ברשימה, ומספר העמוד בכל תוצאה הוא העמוד ברשימה המקורית.</p>
   </section>
 </main>
 <div id="lightbox" role="dialog" aria-modal="true" aria-label="תמונת המוצר בהגדלה" aria-hidden="true">
-  <button id="lbCloseTop" type="button" aria-label="סגירת התמונה וחזרה לרשימה"><span aria-hidden="true">✕</span> חזרה לרשימה</button>
+  <button id="lbCloseTop" type="button" aria-label="סגירת התמונה וחזרה לרשימה"><span aria-hidden="true">✕</span> <span id="lbBackText">חזרה לרשימה</span></button>
   <div id="lbStage"><img id="lbImg" alt=""></div>
   <div id="lbBar">
     <div id="lbCap"><div class="n" id="lbName"></div><div class="s" id="lbSub"></div></div>
@@ -305,6 +318,31 @@ h1{font-size:1.55rem;font-weight:800;margin:0 0 2px;letter-spacing:-.01em}
 
 <script>
 "use strict";
+/* ---------- language: Hebrew / Polish / English ---------- */
+var LANG=(function(){
+  try{
+    var q=new URLSearchParams(location.search).get("lang");
+    if(q==="he"||q==="pl"||q==="en") return q;
+    var saved=localStorage.getItem("kosher-lang");
+    if(saved==="he"||saved==="pl"||saved==="en") return saved;
+  }catch(e){}
+  return "he";
+})();
+document.documentElement.lang=LANG;
+document.documentElement.dir=(LANG==="he"?"rtl":"ltr");
+var I18N={"he": {"title": "בדיקת כשרות מוצרים — פולין", "metaDesc": "בדיקת כשרות מוצרים בפולין מול רשימת Koszerna Polska, בפיקוח הרב הראשי לפולין מיכאל שודריך — חיפוש לפי שם וסריקת ברקוד, 2,019 מוצרים עם תמונות אריזה.", "ogDesc": "המוצר הזה כשר? בדיקה מול רשימת Koszerna Polska בפיקוח הרב הראשי לפולין מיכאל שודריך — חיפוש לפי שם וסריקת ברקוד.", "home": "לאתר חב״ד ורוצלב", "heroTitle": "רשימת מוצרים כשרים בפולין", "heroSub": "בדיקה מהירה מול רשימת <b>Koszerna Polska</b>, בפיקוח הרב הראשי לפולין מיכאל שודריך.", "chip1": "<b>2,019</b> מוצרים ברשימה", "chip2": "כל מוצרי החלב — חלב נכרי", "chip3": "ל־1,346 מוצרים יש תמונת אריזה", "clarify1": "<b>שימו לב!</b> הכשרות חלה אך ורק על המוצר ששמו מופיע ברשימה בפולנית, בדיוק כפי שהוא כתוב שם. אין להסיק מכך שמוצרים דומים, טעמים אחרים או גדלים אחרים של אותו מותג כשרים אף הם. לפני הרכישה, יש לוודא שהשם המופיע על גבי האריזה זהה לחלוטין לשם המופיע ברשימה.", "clarify2": "<b>שימו לב:</b> איננו מתחייבים על רמת הכשרות של כל מוצר. יש לקחת בחשבון שיש מוצרים שרמת הכשרות שלהם נמוכה יותר ויש מוצרים שרמת הכשרות שלהם גבוהה יותר, והשימוש ברשימה הוא על האחריות האישית של המשתמש בלבד. מי שרוצה לברר על מוצר ספציפי מוזמן לפנות אלינו בוואטסאפ בלבד: <a href=\"https://wa.me/48722013585\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\" style=\"color:inherit;font-weight:700\">+48 722 013 585</a>.", "tabsLabel": "חיפוש או סריקת ברקוד", "tabSearch": "חיפוש", "tabBarcode": "סריקת ברקוד", "bcNote": "סרקו את הברקוד שעל האריזה. המוצר יזוהה במאגר Open Food Facts ויושווה לרשימת הכשרות. <b>כשר רק אם השם הפולני המדויק שעל האריזה זהה לשם שברשימה.</b>", "bcAim": "כוונו את הברקוד למסגרת", "bcRead": "נקרא — מעבד…", "bcScan": "סרקו מוצר", "bcNext": "סרקו מוצר נוסף", "torch": "פנס", "torchOff": "כבו פנס", "stop": "עצרו", "bcManual": "או הקלידו את מספר הברקוד ידנית", "bcCheck": "בדקו", "bcLoading": "מחפש במאגר הברקודים…", "searchPlaceholder": "חפשו מוצר או יצרן…", "clearLabel": "ניקוי החיפוש", "hint": "אפשר להקליד רק חלק מהשם, בלי סימני פולנית — למשל <span dir=\"ltr\">miod</span> במקום <span dir=\"ltr\">miód</span>. החיפוש בודק גם את שם היצרן.", "examples": "לדוגמה:", "exHoney": "miód (דבש)", "exChoc": "czekolada (שוקולד)", "catLabel": "קטגוריה", "allCats": "כל הקטגוריות", "segLabel": "פרווה או חלבי", "all": "הכול", "pareve": "פרווה", "dairy": "חלבי", "pdBoth": "פרווה או חלבי — לפי הסימון על האריזה", "onlySymbol": "רק עם סימן כשרות על האריזה", "withoutSymbol": "גם בלי סימן על האריזה", "producer": "יצרן:", "anyProducer": "כל יצרן", "verdict": "כשר — ברשימה", "cert": "הכשר:", "certSchudrich": "אישור הרב שודריך", "condSymbol": "שימו לב: כשר רק אם סימן הכשרות מודפס על האריזה שבידכם.", "pageInList": "עמוד {n} ברשימה", "zoomLabel": "הגדלת תמונת המוצר", "lbLabel": "תמונת המוצר בהגדלה", "lbBack": "חזרה לרשימה", "lbOut": "הקטנה", "lbIn": "הגדלה", "lbClose": "סגירה", "lbSub": "התמונה הטובה ביותר שנמצאה למוצר זה — צבטו או לחצו פעמיים להגדלה", "showMore": "הצג עוד ({n} נוספים)", "browseCats": "או עיינו לפי קטגוריה:", "productsWord": "מוצרים", "notFound": "לא נמצא ברשימה", "notInList": "«<span dir=\"ltr\">{q}</span>» לא מופיע ברשימת Koszerna Polska. <b>זה לא אומר בהכרח שהמוצר לא כשר</b> — רק שהוא לא נכלל ברשימה הזאת.", "tryOther": "נסו מילה אחת מהשם, את שם היצרן, או איות אחר.", "found": "נמצאו <b>{n}</b> מוצרים", "forQuery": " עבור «<span dir=\"ltr\">{q}</span>»", "inCategory": " בקטגוריית {cat}", "foundTail": " — כולם כשרים לפי הרשימה, בתנאים שכתובים בכל תוצאה.", "backCats": "← כל הקטגוריות", "rulesTitle": "כללים חשובים מהרשימה", "rules": ["<b>רק המוצר הספציפי עם השם המדויק בפולנית כשר.</b> טעם אחר, גודל אחר או מוצר דומה של אותו מותג — לא בהכרח כשרים. השם על האריזה חייב להתאים בדיוק לשם שברשימה.", "<b>מוצר שלא נמצא ברשימה — זה לא אומר בהכרח שהוא לא כשר.</b> זה אומר רק שהוא לא נבדק או לא נכלל ברשימה הזאת.", "כשכתוב <b>״רק עם סימן כשרות על האריזה״</b> — המוצר כשר רק אם הסימן אכן מודפס על האריזה שבידכם. כשכתוב ״גם בלי סימן״ — לא צריך סימן.", "<b>יין</b> — רק עם תעודת כשרות על הבקבוק. <b>בשר</b> — רק מוצרים עם סימן כשרות ברור ושם הארגון או הרב המכשיר.", "<b>ירקות ופירות קפואים</b> בלי תיבול (100% פרי או ירק) מותרים, חוץ מברוקולי, כרובית, כרוב ניצנים, תרד, קייל, פטל ואוכמניות — אלה צריך לבדוק מחרקים בכל מקרה.", "<b>בירה</b> בלי טעמים ובלי תוספות, ו<b>וודקה נקייה</b> בלי תוספות — כשרות מכל יצרן. וודקה מענבים אינה כשרה.", "הרשימה מתעדכנת. לפני קנייה חשובה כדאי לוודא מול העדכונים באתר <a href=\"https://www.koszernapolska.pl\" target=\"_blank\" rel=\"noopener\">koszernapolska.pl</a>."], "src": "המקור: «List of Kosher Products Available in Poland», שנערכה בפיקוח הרב הראשי לפולין מיכאל שודריך. שמות המוצרים והיצרנים מוצגים כפי שהם ברשימה, ומספר העמוד בכל תוצאה הוא העמוד ברשימה המקורית.", "bcExactP": "ודאו שהשם הפולני המדויק על האריזה זהה לשם שלמטה, ושימו לב לתנאים שכתובים בכרטיס.", "bcPossible": "התאמה אפשרית", "bcPossibleP": "לא מאושר ככשר. כשר רק אם השם הפולני המדויק על האריזה זהה בדיוק לאחד המועמדים שלמטה.", "bcNotListP": "המוצר שזוהה לא נמצא ברשימת הכשרות. זה לא אומר בהכרח שהוא לא כשר — רק שהוא לא נכלל ברשימה הזאת. אפשר גם לחפש את השם המדויק מהאריזה בחיפוש.", "bcNotDb": "לא נמצא במאגר הברקודים", "bcNotDbP": "המאגר לא מכיר את הברקוד הזה, אז אי אפשר לזהות את המוצר ממנו. חפשו את השם המדויק מהאריזה בחיפוש.", "bcErrTitle": "שגיאת חיבור למאגר", "bcErrP": "הברקוד נקרא, אבל מאגר הברקודים לא ענה. נסו שוב — לא צריך לסרוק מחדש. אם זה חוזר, חפשו את השם המדויק מהאריזה בחיפוש.", "retry": "נסו שוב", "manualSearch": "לחיפוש ידני", "candidates": "מועמדים מהרשימה — ודאו התאמה מדויקת של השם על האריזה:", "dbReturned": "מה שהמאגר החזיר", "barcodeWord": "ברקוד", "dbImgAlt": "תמונת המוצר מהמאגר", "brand": "מותג:", "quantity": "כמות:", "countries": "מדינות:", "dbNoName": "המאגר לא החזיר שם מוצר לברקוד הזה.", "camNoAccess": "הדפדפן הזה לא מאפשר גישה למצלמה. אפשר להקליד את מספר הברקוד ידנית למטה.", "camLoadFail": "לא ניתן לטעון את סורק הברקוד בדפדפן הזה. אפשר להקליד את מספר הברקוד ידנית למטה.", "camDenied": "הגישה למצלמה נדחתה. אפשר לאשר מצלמה בהגדרות הדפדפן, או להקליד את מספר הברקוד ידנית למטה.", "camOpenFail": "לא ניתן לפתוח את המצלמה. אפשר להקליד את מספר הברקוד ידנית למטה.", "eanInvalid": "הקלידו ברקוד של 8 עד 14 ספרות."}, "pl": {"title": "Sprawdzanie koszerności produktów — Polska", "metaDesc": "Sprawdź koszerność produktów w Polsce według listy Koszerna Polska, pod nadzorem Naczelnego Rabina Polski Michaela Schudricha — wyszukiwanie po nazwie i skanowanie kodów kreskowych, 2 019 produktów ze zdjęciami opakowań.", "ogDesc": "Czy ten produkt jest koszerny? Sprawdzenie według listy Koszerna Polska pod nadzorem Naczelnego Rabina Polski Michaela Schudricha — wyszukiwanie po nazwie i skanowanie kodów kreskowych.", "home": "Strona Chabad Wrocław", "heroTitle": "Lista produktów koszernych w Polsce", "heroSub": "Szybkie sprawdzenie według listy <b>Koszerna Polska</b>, pod nadzorem Naczelnego Rabina Polski Michaela Schudricha.", "chip1": "<b>2 019</b> produktów na liście", "chip2": "Wszystkie produkty mleczne — chalaw nochri", "chip3": "1 346 produktów ma zdjęcie opakowania", "clarify1": "<b>Uwaga!</b> Koszerność dotyczy wyłącznie produktu, którego nazwa jest na liście po polsku, dokładnie tak, jak jest tam zapisana. Nie oznacza to, że podobne produkty, inne smaki lub inne wielkości tej samej marki są również koszerne. Przed zakupem upewnij się, że nazwa na opakowaniu jest całkowicie identyczna z nazwą na liście.", "clarify2": "<b>Uwaga:</b> Nie zobowiązujemy się co do poziomu koszerności każdego produktu. Trzeba wziąć pod uwagę, że niektóre produkty mają niższy poziom koszerności, a inne wyższy, a korzystanie z listy jest wyłącznie na osobistą odpowiedzialność użytkownika. Kto chce zapytać o konkretny produkt, zapraszamy do kontaktu wyłącznie przez WhatsApp: <a href=\"https://wa.me/48722013585\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\" style=\"color:inherit;font-weight:700\">+48 722 013 585</a>.", "tabsLabel": "Wyszukiwanie lub skanowanie kodu kreskowego", "tabSearch": "Wyszukiwanie", "tabBarcode": "Skanowanie kodu kreskowego", "bcNote": "Zeskanuj kod kreskowy na opakowaniu. Produkt zostanie rozpoznany w bazie Open Food Facts i porównany z listą koszerności. <b>Koszerny tylko, jeśli dokładna polska nazwa na opakowaniu jest identyczna z nazwą na liście.</b>", "bcAim": "Skieruj kod kreskowy w ramkę", "bcRead": "Odczytano — przetwarzanie…", "bcScan": "Zeskanuj produkt", "bcNext": "Zeskanuj kolejny produkt", "torch": "Latarka", "torchOff": "Wyłącz latarkę", "stop": "Zatrzymaj", "bcManual": "Albo wpisz numer kodu kreskowego ręcznie", "bcCheck": "Sprawdź", "bcLoading": "Szukam w bazie kodów kreskowych…", "searchPlaceholder": "Szukaj produktu lub producenta…", "clearLabel": "Wyczyść wyszukiwanie", "hint": "Możesz wpisać tylko część nazwy, bez polskich znaków — np. <span dir=\"ltr\">miod</span> zamiast <span dir=\"ltr\">miód</span>. Wyszukiwanie sprawdza też nazwę producenta.", "examples": "Na przykład:", "exHoney": "miód", "exChoc": "czekolada", "catLabel": "Kategoria", "allCats": "Wszystkie kategorie", "segLabel": "Parwe lub mleczne", "all": "Wszystko", "pareve": "Parwe", "dairy": "Mleczne", "pdBoth": "Parwe lub mleczne — według oznaczenia na opakowaniu", "onlySymbol": "Tylko ze znakiem koszerności na opakowaniu", "withoutSymbol": "Także bez znaku na opakowaniu", "producer": "Producent:", "anyProducer": "każdy producent", "verdict": "Koszerny — na liście", "cert": "Certyfikat:", "certSchudrich": "Zatwierdzone przez rabina Schudricha", "condSymbol": "Uwaga: koszerny tylko, jeśli znak koszerności jest wydrukowany na opakowaniu, które masz w ręku.", "pageInList": "strona {n} listy", "zoomLabel": "Powiększ zdjęcie produktu", "lbLabel": "Zdjęcie produktu w powiększeniu", "lbBack": "Wróć do listy", "lbOut": "Pomniejsz", "lbIn": "Powiększ", "lbClose": "Zamknij", "lbSub": "Najlepsze zdjęcie znalezione dla tego produktu — uszczypnij lub kliknij dwukrotnie, aby powiększyć", "showMore": "Pokaż więcej (jeszcze {n})", "browseCats": "Albo przeglądaj według kategorii:", "productsWord": "produktów", "notFound": "Nie znaleziono na liście", "notInList": "«<span dir=\"ltr\">{q}</span>» nie występuje na liście Koszerna Polska. <b>Nie oznacza to koniecznie, że produkt nie jest koszerny</b> — tylko że nie ma go na tej liście.", "tryOther": "Spróbuj jednego słowa z nazwy, nazwy producenta lub innej pisowni.", "found": "Znaleziono <b>{n}</b> produktów", "forQuery": " dla «<span dir=\"ltr\">{q}</span>»", "inCategory": " w kategorii {cat}", "foundTail": " — wszystkie koszerne według listy, na warunkach podanych przy każdym wyniku.", "backCats": "← Wszystkie kategorie", "rulesTitle": "Ważne zasady z listy", "rules": ["<b>Koszerny jest tylko konkretny produkt o dokładnej polskiej nazwie.</b> Inny smak, inna wielkość lub podobny produkt tej samej marki — niekoniecznie są koszerne. Nazwa na opakowaniu musi dokładnie odpowiadać nazwie na liście.", "<b>Produkt, którego nie ma na liście — nie oznacza to koniecznie, że nie jest koszerny.</b> Oznacza to tylko, że nie został sprawdzony lub nie ma go na tej liście.", "Gdy jest napisane <b>„tylko ze znakiem koszerności na opakowaniu”</b> — produkt jest koszerny tylko, jeśli znak jest rzeczywiście wydrukowany na opakowaniu, które masz w ręku. Gdy jest napisane „także bez znaku” — znak nie jest potrzebny.", "<b>Wino</b> — tylko z certyfikatem koszerności na butelce. <b>Mięso</b> — tylko produkty z wyraźnym znakiem koszerności i nazwą organizacji lub rabina certyfikującego.", "<b>Mrożone warzywa i owoce</b> bez przypraw (100% owocu lub warzywa) są dozwolone, z wyjątkiem brokułów, kalafiora, brukselki, szpinaku, jarmużu, malin i jagód — te trzeba w każdym przypadku sprawdzić pod kątem owadów.", "<b>Piwo</b> bez smaków i bez dodatków oraz <b>czysta wódka</b> bez dodatków — koszerne od każdego producenta. Wódka z winogron nie jest koszerna.", "Lista jest aktualizowana. Przed ważnym zakupem warto sprawdzić aktualizacje na stronie <a href=\"https://www.koszernapolska.pl\" target=\"_blank\" rel=\"noopener\">koszernapolska.pl</a>."], "src": "Źródło: «List of Kosher Products Available in Poland», opracowana pod nadzorem Naczelnego Rabina Polski Michaela Schudricha. Nazwy produktów i producentów są pokazane tak, jak na liście, a numer strony przy każdym wyniku to strona na oryginalnej liście.", "bcExactP": "Upewnij się, że dokładna polska nazwa na opakowaniu jest identyczna z nazwą poniżej, i zwróć uwagę na warunki podane na karcie.", "bcPossible": "Możliwe dopasowanie", "bcPossibleP": "Nie potwierdzone jako koszerne. Koszerne tylko, jeśli dokładna polska nazwa na opakowaniu jest całkowicie identyczna z jednym z kandydatów poniżej.", "bcNotListP": "Rozpoznanego produktu nie ma na liście koszerności. Nie oznacza to koniecznie, że nie jest koszerny — tylko że nie ma go na tej liście. Możesz też wyszukać dokładną nazwę z opakowania w wyszukiwarce.", "bcNotDb": "Nie znaleziono w bazie kodów kreskowych", "bcNotDbP": "Baza nie zna tego kodu kreskowego, więc nie można na jego podstawie rozpoznać produktu. Wyszukaj dokładną nazwę z opakowania w wyszukiwarce.", "bcErrTitle": "Błąd połączenia z bazą", "bcErrP": "Kod kreskowy został odczytany, ale baza kodów kreskowych nie odpowiedziała. Spróbuj ponownie — nie trzeba skanować od nowa. Jeśli się powtarza, wyszukaj dokładną nazwę z opakowania w wyszukiwarce.", "retry": "Spróbuj ponownie", "manualSearch": "Wyszukiwanie ręczne", "candidates": "Kandydaci z listy — upewnij się, że nazwa na opakowaniu dokładnie się zgadza:", "dbReturned": "Baza zwróciła", "barcodeWord": "kod kreskowy", "dbImgAlt": "Zdjęcie produktu z bazy", "brand": "Marka:", "quantity": "Ilość:", "countries": "Kraje:", "dbNoName": "Baza nie zwróciła nazwy produktu dla tego kodu kreskowego.", "camNoAccess": "Ta przeglądarka nie pozwala na dostęp do aparatu. Możesz wpisać numer kodu kreskowego ręcznie poniżej.", "camLoadFail": "Nie można załadować skanera kodów kreskowych w tej przeglądarce. Możesz wpisać numer kodu kreskowego ręcznie poniżej.", "camDenied": "Dostęp do aparatu został odrzucony. Możesz zezwolić na aparat w ustawieniach przeglądarki albo wpisać numer kodu kreskowego ręcznie poniżej.", "camOpenFail": "Nie można otworzyć aparatu. Możesz wpisać numer kodu kreskowego ręcznie poniżej.", "eanInvalid": "Wpisz kod kreskowy od 8 do 14 cyfr."}, "en": {"title": "Kosher product check — Poland", "metaDesc": "Check the kashrut of products in Poland against the Koszerna Polska list, under the supervision of the Chief Rabbi of Poland, Michael Schudrich — search by name and barcode scanning, 2,019 products with packaging photos.", "ogDesc": "Is this product kosher? Check against the Koszerna Polska list under the supervision of the Chief Rabbi of Poland, Michael Schudrich — search by name and barcode scanning.", "home": "Chabad Wrocław website", "heroTitle": "Kosher products in Poland", "heroSub": "A quick check against the <b>Koszerna Polska</b> list, under the supervision of the Chief Rabbi of Poland, Michael Schudrich.", "chip1": "<b>2,019</b> products on the list", "chip2": "All dairy products are chalav nochri", "chip3": "1,346 products have a packaging photo", "clarify1": "<b>Please note!</b> Kashrut applies only to the product whose name appears on the list in Polish, exactly as written there. It does not mean that similar products, other flavors or other sizes of the same brand are also kosher. Before buying, make sure the name on the packaging is completely identical to the name on the list.", "clarify2": "<b>Please note:</b> We make no commitment about the kashrut level of any product. Some products have a lower kashrut level and others a higher one, and use of the list is solely the user's personal responsibility. If you would like to ask about a specific product, please contact us by WhatsApp only: <a href=\"https://wa.me/48722013585\" target=\"_blank\" rel=\"noopener\" dir=\"ltr\" style=\"color:inherit;font-weight:700\">+48 722 013 585</a>.", "tabsLabel": "Search or barcode scan", "tabSearch": "Search", "tabBarcode": "Barcode scan", "bcNote": "Scan the barcode on the packaging. The product will be identified in the Open Food Facts database and compared with the kosher list. <b>Kosher only if the exact Polish name on the packaging is identical to the name on the list.</b>", "bcAim": "Point the barcode at the frame", "bcRead": "Read — processing…", "bcScan": "Scan a product", "bcNext": "Scan another product", "torch": "Flashlight", "torchOff": "Turn off flashlight", "stop": "Stop", "bcManual": "Or enter the barcode number manually", "bcCheck": "Check", "bcLoading": "Searching the barcode database…", "searchPlaceholder": "Search for a product or manufacturer…", "clearLabel": "Clear search", "hint": "You can type only part of the name, without Polish diacritics — for example <span dir=\"ltr\">miod</span> instead of <span dir=\"ltr\">miód</span>. Search also checks the manufacturer name.", "examples": "For example:", "exHoney": "miód (honey)", "exChoc": "czekolada (chocolate)", "catLabel": "Category", "allCats": "All categories", "segLabel": "Pareve or dairy", "all": "All", "pareve": "Pareve", "dairy": "Dairy", "pdBoth": "Pareve or dairy — as marked on the packaging", "onlySymbol": "Only with a kosher symbol on the packaging", "withoutSymbol": "Also without a symbol on the packaging", "producer": "Manufacturer:", "anyProducer": "any manufacturer", "verdict": "Kosher — on the list", "cert": "Certification:", "certSchudrich": "Approved by Rabbi Schudrich", "condSymbol": "Note: kosher only if the kosher symbol is printed on the packaging in your hand.", "pageInList": "page {n} of the list", "zoomLabel": "Enlarge product photo", "lbLabel": "Enlarged product photo", "lbBack": "Back to the list", "lbOut": "Zoom out", "lbIn": "Zoom in", "lbClose": "Close", "lbSub": "The best photo found for this product — pinch or double-tap to zoom", "showMore": "Show more ({n} more)", "browseCats": "Or browse by category:", "productsWord": "products", "notFound": "Not found on the list", "notInList": "“<span dir=\"ltr\">{q}</span>” does not appear on the Koszerna Polska list. <b>That does not necessarily mean the product is not kosher</b> — only that it is not included in this list.", "tryOther": "Try one word from the name, the manufacturer name, or a different spelling.", "found": "Found <b>{n}</b> products", "forQuery": " for “<span dir=\"ltr\">{q}</span>”", "inCategory": " in the {cat} category", "foundTail": " — all kosher according to the list, under the conditions stated in each result.", "backCats": "← All categories", "rulesTitle": "Important rules from the list", "rules": ["<b>Only the specific product with the exact Polish name is kosher.</b> Another flavor, another size or a similar product from the same brand is not necessarily kosher. The name on the packaging must match the name on the list exactly.", "<b>A product that is not on the list does not necessarily mean it is not kosher.</b> It only means it was not checked or is not included in this list.", "When it says <b>“only with a kosher symbol on the packaging”</b> — the product is kosher only if the symbol is actually printed on the packaging in your hand. When it says “also without a symbol” — no symbol is needed.", "<b>Wine</b> — only with a kosher certificate on the bottle. <b>Meat</b> — only products with a clear kosher symbol and the name of the certifying organization or rabbi.", "<b>Frozen vegetables and fruit</b> without seasoning (100% fruit or vegetable) are permitted, except for broccoli, cauliflower, Brussels sprouts, spinach, kale, raspberries and blueberries — these must be checked for insects in any case.", "<b>Beer</b> without flavors and without additives, and <b>plain vodka</b> without additives, are kosher from any manufacturer. Vodka made from grapes is not kosher.", "The list is updated. Before an important purchase, check the updates at <a href=\"https://www.koszernapolska.pl\" target=\"_blank\" rel=\"noopener\">koszernapolska.pl</a>."], "src": "Source: “List of Kosher Products Available in Poland”, prepared under the supervision of the Chief Rabbi of Poland, Michael Schudrich. Product and manufacturer names are shown as they appear on the list, and the page number in each result is the page in the original list.", "bcExactP": "Make sure the exact Polish name on the packaging is identical to the name below, and note the conditions stated on the card.", "bcPossible": "Possible match", "bcPossibleP": "Not confirmed as kosher. Kosher only if the exact Polish name on the packaging is completely identical to one of the candidates below.", "bcNotListP": "The identified product is not on the kosher list. That does not necessarily mean it is not kosher — only that it is not included in this list. You can also search for the exact name from the packaging.", "bcNotDb": "Not found in the barcode database", "bcNotDbP": "The database does not know this barcode, so the product cannot be identified from it. Search for the exact name from the packaging.", "bcErrTitle": "Database connection error", "bcErrP": "The barcode was read, but the barcode database did not respond. Try again — there is no need to scan again. If it keeps happening, search for the exact name from the packaging.", "retry": "Try again", "manualSearch": "Manual search", "candidates": "Candidates from the list — make sure the name on the packaging matches exactly:", "dbReturned": "Returned by the database", "barcodeWord": "barcode", "dbImgAlt": "Product photo from the database", "brand": "Brand:", "quantity": "Quantity:", "countries": "Countries:", "dbNoName": "The database did not return a product name for this barcode.", "camNoAccess": "This browser does not allow camera access. You can enter the barcode number manually below.", "camLoadFail": "The barcode scanner could not be loaded in this browser. You can enter the barcode number manually below.", "camDenied": "Camera access was denied. You can allow the camera in your browser settings, or enter the barcode number manually below.", "camOpenFail": "The camera could not be opened. You can enter the barcode number manually below.", "eanInvalid": "Enter a barcode of 8 to 14 digits."}};
+var CATS_I18N={"pl": ["Napoje alkoholowe", "Bakalie i orzechy", "Bez mleka i bez glutenu", "Dodatki do pieczenia", "Dżemy, miód i pasty do smarowania", "Kawa, herbata i kakao", "Produkty mrożone", "Nabiał", "Napoje i syropy", "Oleje i ocet", "Pieczywo i wypieki", "Produkty orientalne", "Zboża, kasze i makaron", "Konserwy", "Przyprawy", "Ryby", "Słodycze i przekąski", "Sosy, keczup i musztarda"], "en": ["Alcoholic drinks", "Dried fruits and nuts", "Dairy-free and gluten-free", "Baking additives", "Jams, honey and spreads", "Coffee, tea and cocoa", "Frozen products", "Dairy products", "Drinks and syrups", "Oils and vinegar", "Bread and baked goods", "Oriental products", "Grains, groats and pasta", "Canned and jarred products", "Spices", "Fish", "Sweets and snacks", "Sauces, ketchup and mustard"]};
+var SUBS_I18N={"בירה": ["Piwo", "Beer"], "יין": ["Wino", "Wine"], "וודקה": ["Wódka", "Vodka"], "ג'ין": ["Gin", "Gin"], "ליקר": ["Likier", "Liqueur"], "ויסקי": ["Whisky", "Whisky"], "אחר": ["Inne", "Other"], "תוספי אפייה": ["Dodatki do pieczenia", "Baking additives"], "גלידה": ["Lody", "Ice cream"], "פסטה": ["Makaron", "Pasta"], "קמח ותערובות אפייה": ["Mąka i mieszanki do pieczenia", "Flour and baking mixes"], "משקאות": ["Napoje", "Drinks"], "דגני בוקר": ["Płatki śniadaniowe", "Breakfast cereals"], "חטיפים": ["Przekąski", "Snacks"], "גבינות": ["Sery", "Cheeses"], "ממתקים": ["Słodycze", "Sweets"], "ממרחים וקרמים": ["Pasty i kremy", "Spreads and creams"], "ופלים": ["Wafle", "Wafers"], "תה": ["Herbata", "Tea"], "קקאו": ["Kakao", "Cocoa"], "קפה": ["Kawa", "Coffee"], "סירופים": ["Syropy", "Syrups"], "מסטיקים": ["Gumy do żucia", "Chewing gum"]};
+function t(k){ return (I18N[LANG]&&I18N[LANG][k])||I18N.he[k]||k; }
+function tf(k,vals){ var out=t(k); for(var key in vals) out=out.split("{"+key+"}").join(vals[key]); return out; }
+function catName(i){ return LANG==="he"?CATS[i]:((CATS_I18N[LANG]||[])[i]||CATS[i]); }
+function subName(sub){
+  if(!sub||LANG==="he") return sub||"";
+  var m=SUBS_I18N[sub];
+  return m?m[LANG==="pl"?0:1]:sub;
+}
+function prodName(name){ return name==="כל יצרן"?t("anyProducer"):name; }
+function certName(cert){ return cert==="אישור הרב שודריך"?t("certSchudrich"):cert; }
 var CATS = ["משקאות חריפים", "מעדנים ואגוזים", "ללא חלב וללא גלוטן", "תוספי אפייה", "ריבות, דבש וממרחים", "קפה, תה וקקאו", "מוצרים קפואים", "מוצרי חלב", "משקאות וסירופים", "שמנים וחומץ", "לחם ומאפים", "מוצרים מזרחיים", "דגנים, גריסים ופסטה", "שימורים", "תבלינים", "דגים", "ממתקים וחטיפים", "רטבים, קטשופ וחרדל"];
 var COUNTS = [197, 18, 334, 21, 111, 47, 39, 81, 151, 63, 72, 77, 181, 94, 134, 59, 296, 44];
 /* [product, producer, certificate, pd, sws, catIndex, subcategoryHe, availability/comment, page] */
@@ -378,14 +416,14 @@ function search(query){
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
 function pdBadge(pd){
-  if(pd==="P") return '<span class="badge pareve">פרווה</span>';
-  if(pd==="D") return '<span class="badge dairy">חלבי</span>';
-  if(pd==="P/D") return '<span class="badge">פרווה או חלבי — לפי הסימון על האריזה</span>';
+  if(pd==="P") return '<span class="badge pareve">'+t("pareve")+'</span>';
+  if(pd==="D") return '<span class="badge dairy">'+t("dairy")+'</span>';
+  if(pd==="P/D") return '<span class="badge">'+t("pdBoth")+'</span>';
   return "";
 }
 function swsBadge(sws){
-  if(sws==="S") return '<span class="badge symbol">רק עם סימן כשרות על האריזה</span>';
-  if(sws==="WS") return '<span class="badge">גם בלי סימן על האריזה</span>';
+  if(sws==="S") return '<span class="badge symbol">'+t("onlySymbol")+'</span>';
+  if(sws==="WS") return '<span class="badge">'+t("withoutSymbol")+'</span>';
   return "";
 }
 var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
@@ -395,18 +433,18 @@ var IMG_DATA={"1":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBA
 var ZOOM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>';
 function card(it,hideVerdict){
   var h='<article class="card">';
-  if(IMG_T[it.i]) h+='<button class="thumb" data-img="'+it.i+'" aria-label="הגדלת תמונת המוצר"><img loading="lazy" src="'+IMG_DATA[it.i]+'" alt="'+esc(it.name)+'"><span class="zoom">'+ZOOM+'</span></button>';
+  if(IMG_T[it.i]) h+='<button class="thumb" data-img="'+it.i+'" aria-label="'+t("zoomLabel")+'"><img loading="lazy" src="'+IMG_DATA[it.i]+'" alt="'+esc(it.name)+'"><span class="zoom">'+ZOOM+'</span></button>';
   h+='<div class="body"><div class="top"><div>';
   h+='<div class="pname">'+esc(it.name)+'</div>';
-  if(it.producer) h+='<div class="producer">יצרן: <span class="lat">'+esc(it.producer)+'</span></div>';
-  if(it.desc) h+='<div class="pdesc">'+esc(it.desc)+'</div>';
-  h+='</div>'+(hideVerdict?'':'<span class="verdict">'+CHECK+'כשר — ברשימה</span>')+'</div>';
+  if(it.producer) h+='<div class="producer">'+t("producer")+' <span class="lat">'+esc(prodName(it.producer))+'</span></div>';
+  if(it.desc&&LANG==="he") h+='<div class="pdesc">'+esc(it.desc)+'</div>';
+  h+='</div>'+(hideVerdict?'':'<span class="verdict">'+CHECK+t("verdict")+'</span>')+'</div>';
   h+='<div class="badges">'+pdBadge(it.pd)+swsBadge(it.sws);
-  if(it.cert) h+='<span class="badge">הכשר: <span class="lat">'+esc(it.cert)+'</span></span>';
+  if(it.cert) h+='<span class="badge">'+t("cert")+' <span class="lat">'+esc(certName(it.cert))+'</span></span>';
   h+='</div>';
-  if(it.sws==="S") h+='<div class="cond">שימו לב: כשר רק אם סימן הכשרות מודפס על האריזה שבידכם.</div>';
+  if(it.sws==="S") h+='<div class="cond">'+t("condSymbol")+'</div>';
   if(it.avail) h+='<div class="note"><span class="lat">'+esc(it.avail)+'</span></div>';
-  h+='<div class="meta">'+esc(CATS[it.cat])+(it.sub?' · '+esc(it.sub):'')+' · עמוד '+it.page+' ברשימה</div>';
+  h+='<div class="meta">'+esc(catName(it.cat))+(it.sub?' · '+esc(subName(it.sub)):'')+' · '+tf("pageInList",{n:it.page})+'</div>';
   h+='</div></article>';
   return h;
 }
@@ -437,7 +475,7 @@ function card(it,hideVerdict){
     img.src=IMG_DATA[i];
     img.alt=it.name;
     nameEl.textContent=it.name;
-    subEl.textContent=(it.desc?it.desc+" · ":"")+(it.producer?it.producer+" · ":"")+"התמונה הטובה ביותר שנמצאה למוצר זה — צבטו או לחצו פעמיים להגדלה";
+    subEl.textContent=((it.desc&&LANG==="he")?it.desc+" · ":"")+(it.producer?prodName(it.producer)+" · ":"")+t("lbSub");
     isOpen=true;
     lb.classList.add("open");
     lb.setAttribute("aria-hidden","false");
@@ -531,9 +569,14 @@ var qEl=document.getElementById("q"), outEl=document.getElementById("searchOut")
     catSel=document.getElementById("catSel"), clearBtn=document.getElementById("clearQ");
 var pdFilter="", shown=30, currentList=[], mode="browse", browseCat=-1;
 
-catSel.innerHTML='<option value="-1">כל הקטגוריות</option>'+CATS.map(function(c,i){
-  return '<option value="'+i+'">'+esc(c)+' ('+COUNTS[i]+')</option>';
-}).join("");
+function buildCatOptions(){
+  var v=catSel.value||"-1";
+  catSel.innerHTML='<option value="-1">'+t("allCats")+'</option>'+CATS.map(function(c,i){
+    return '<option value="'+i+'">'+esc(catName(i))+' ('+COUNTS[i]+')</option>';
+  }).join("");
+  catSel.value=v;
+}
+buildCatOptions();
 
 function applyFilters(list){
   var cat=parseInt(catSel.value,10);
@@ -552,15 +595,15 @@ function renderList(list, headerHtml){
   }
   var h=headerHtml||"";
   h+=list.slice(0,shown).map(function(it){return card(it);}).join("");
-  if(list.length>shown) h+='<button class="more" id="moreBtn">הצג עוד ('+(list.length-shown)+' נוספים)</button>';
+  if(list.length>shown) h+='<button class="more" id="moreBtn">'+tf("showMore",{n:list.length-shown})+'</button>';
   outEl.innerHTML=h;
   var mb=document.getElementById("moreBtn");
   if(mb) mb.addEventListener("click",function(){ shown+=40; renderList(currentList, headerHtml); });
 }
 function browseHtml(){
-  var h='<p class="count">או עיינו לפי קטגוריה:</p><div class="cats">';
+  var h='<p class="count">'+t("browseCats")+'</p><div class="cats">';
   CATS.forEach(function(c,i){
-    h+='<button class="catbtn" data-cat="'+i+'"><b>'+esc(c)+'</b><span>'+COUNTS[i]+' מוצרים</span></button>';
+    h+='<button class="catbtn" data-cat="'+i+'"><b>'+esc(catName(i))+'</b><span>'+COUNTS[i]+' '+t("productsWord")+'</span></button>';
   });
   return h+'</div>';
 }
@@ -579,13 +622,13 @@ function runSearch(){
   else { mode="filter"; base=ITEMS.slice(); }
   var list=applyFilters(base);
   if(q && !list.length){
-    outEl.innerHTML='<div class="empty"><div class="big">לא נמצא ברשימה</div>'+
-      '<p>«<span dir="ltr">'+esc(q)+'</span>» לא מופיע ברשימת Koszerna Polska. <b>זה לא אומר בהכרח שהמוצר לא כשר</b> — רק שהוא לא נכלל ברשימה הזאת.</p>'+
-      '<p>נסו מילה אחת מהשם, את שם היצרן, או איות אחר.</p></div>';
+    outEl.innerHTML='<div class="empty"><div class="big">'+t("notFound")+'</div>'+
+      '<p>'+tf("notInList",{q:esc(q)})+'</p>'+
+      '<p>'+t("tryOther")+'</p></div>';
     return;
   }
-  var head='<p class="count">נמצאו <b>'+list.length+'</b> מוצרים'+(q?' עבור «<span dir="ltr">'+esc(q)+'</span>»':'')+(mode==="cat"?' בקטגוריית '+esc(CATS[browseCat]):'')+' — כולם כשרים לפי הרשימה, בתנאים שכתובים בכל תוצאה.</p>';
-  if(browseCat>=0 && !q) head+='<p><button class="chip" id="backCats">← כל הקטגוריות</button></p>';
+  var head='<p class="count">'+tf("found",{n:list.length})+(q?tf("forQuery",{q:esc(q)}):'')+(mode==="cat"?tf("inCategory",{cat:esc(catName(browseCat))}):'')+t("foundTail")+'</p>';
+  if(browseCat>=0 && !q) head+='<p><button class="chip" id="backCats">'+t("backCats")+'</button></p>';
   renderList(list, head);
   var bc=document.getElementById("backCats");
   if(bc) bc.addEventListener("click",function(){ browseCat=-1; catSel.value="-1"; runSearch(); });
@@ -842,7 +885,7 @@ function bcBeep(){
 function bcSetPaused(paused){
   bcPaused=paused;
   bcEls.frame.className="bc-frame"+(paused?" paused":"");
-  bcEls.status.textContent=paused?"נקרא — מעבד…":"כוונו את הברקוד למסגרת";
+  bcEls.status.textContent=paused?t("bcRead"):t("bcAim");
 }
 function bcOnCode(code){
   var clean=String(code||"").replace(/\D/g,"");
@@ -870,7 +913,7 @@ function bcStartCamera(){
   bcEls.result.innerHTML="";
   bcSetPaused(false);
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    bcEls.camErr.textContent="הדפדפן הזה לא מאפשר גישה למצלמה. אפשר להקליד את מספר הברקוד ידנית למטה.";
+    bcEls.camErr.textContent=t("camNoAccess");
     bcEls.camErr.hidden=false;
     return;
   }
@@ -931,14 +974,14 @@ function bcStartCamera(){
           if(reader.reset) reader.reset();
         };
       },function(){
-        bcEls.camErr.textContent="לא ניתן לטעון את סורק הברקוד בדפדפן הזה. אפשר להקליד את מספר הברקוד ידנית למטה.";
+        bcEls.camErr.textContent=t("camLoadFail");
         bcEls.camErr.hidden=false;
       });
     }
   },function(err){
     bcEls.camErr.textContent=(err&&err.name==="NotAllowedError")
-      ?"הגישה למצלמה נדחתה. אפשר לאשר מצלמה בהגדרות הדפדפן, או להקליד את מספר הברקוד ידנית למטה."
-      :"לא ניתן לפתוח את המצלמה. אפשר להקליד את מספר הברקוד ידנית למטה.";
+      ?t("camDenied")
+      :t("camOpenFail");
     bcEls.camErr.hidden=false;
   }).then(function(){ bcEls.start.disabled=false; });
 }
@@ -950,7 +993,7 @@ function bcStopCamera(){
   }
   bcScanning=false; bcTorchOn=false;
   bcEls.torch.setAttribute("aria-pressed","false");
-  bcEls.torch.textContent="פנס";
+  bcEls.torch.textContent=t("torch");
   bcEls.view.hidden=true;
   bcEls.start.hidden=false;
   bcEls.controls.hidden=true;
@@ -971,59 +1014,61 @@ bcEls.torch.addEventListener("click",function(){
   track.applyConstraints({advanced:[{torch:next}]}).then(function(){
     bcTorchOn=next;
     bcEls.torch.setAttribute("aria-pressed",next?"true":"false");
-    bcEls.torch.textContent=next?"כבו פנס":"פנס";
+    bcEls.torch.textContent=next?t("torchOff"):t("torch");
   },function(){ bcEls.torch.hidden=true; });
 });
 window.addEventListener("pagehide",bcStopCamera);
 
-function bcRenderResult(ean,r){
+var lastBc=null;
+function bcRenderResult(ean,r,noScroll){
+  lastBc={ean:ean,r:r};
   var h="";
   if(r.verdict==="exact"){
-    h+='<div class="bc-verdict exact" role="status"><div class="big">כשר — ברשימה</div>'+
-      '<p>ודאו שהשם הפולני המדויק על האריזה זהה לשם שלמטה, ושימו לב לתנאים שכתובים בכרטיס.</p></div>';
+    h+='<div class="bc-verdict exact" role="status"><div class="big">'+t("verdict")+'</div>'+
+      '<p>'+t("bcExactP")+'</p></div>';
   }else if(r.verdict==="possible"){
-    h+='<div class="bc-verdict possible" role="status"><div class="big">התאמה אפשרית</div>'+
-      '<p>לא מאושר ככשר. כשר רק אם השם הפולני המדויק על האריזה זהה בדיוק לאחד המועמדים שלמטה.</p></div>';
+    h+='<div class="bc-verdict possible" role="status"><div class="big">'+t("bcPossible")+'</div>'+
+      '<p>'+t("bcPossibleP")+'</p></div>';
   }else if(r.verdict==="not_in_list"){
-    h+='<div class="bc-verdict" role="status"><div class="big">לא נמצא ברשימה</div>'+
-      '<p>המוצר שזוהה לא נמצא ברשימת הכשרות. זה לא אומר בהכרח שהוא לא כשר — רק שהוא לא נכלל ברשימה הזאת. אפשר גם לחפש את השם המדויק מהאריזה בחיפוש.</p></div>';
+    h+='<div class="bc-verdict" role="status"><div class="big">'+t("notFound")+'</div>'+
+      '<p>'+t("bcNotListP")+'</p></div>';
   }else if(r.verdict==="not_in_database"){
-    h+='<div class="bc-verdict" role="status"><div class="big">לא נמצא במאגר הברקודים</div>'+
-      '<p>המאגר לא מכיר את הברקוד הזה, אז אי אפשר לזהות את המוצר ממנו. חפשו את השם המדויק מהאריזה בחיפוש.</p></div>';
+    h+='<div class="bc-verdict" role="status"><div class="big">'+t("bcNotDb")+'</div>'+
+      '<p>'+t("bcNotDbP")+'</p></div>';
   }else{
-    h+='<div class="bc-verdict error" role="alert"><div class="big">שגיאת חיבור למאגר</div>'+
-      '<p>הברקוד נקרא, אבל מאגר הברקודים לא ענה. נסו שוב — לא צריך לסרוק מחדש. אם זה חוזר, חפשו את השם המדויק מהאריזה בחיפוש.</p>'+
+    h+='<div class="bc-verdict error" role="alert"><div class="big">'+t("bcErrTitle")+'</div>'+
+      '<p>'+t("bcErrP")+'</p>'+
       (r.errorDetail?'<p dir="ltr" style="font-size:.85rem;font-weight:400;overflow-wrap:anywhere">'+esc(r.errorDetail)+'</p>':'')+
-      '<div class="bc-row"><button type="button" class="bc-scan" id="bcRetry">נסו שוב</button>'+
-      '<button type="button" class="bc-btn" id="bcGoSearch">לחיפוש ידני</button></div></div>';
+      '<div class="bc-row"><button type="button" class="bc-scan" id="bcRetry">'+t("retry")+'</button>'+
+      '<button type="button" class="bc-btn" id="bcGoSearch">'+t("manualSearch")+'</button></div></div>';
   }
   if(r.matched) h+=card(r.matched);
   if(r.candidates&&r.candidates.length){
-    h+='<p class="bc-cands">מועמדים מהרשימה — ודאו התאמה מדויקת של השם על האריזה:</p>';
+    h+='<p class="bc-cands">'+t("candidates")+'</p>';
     h+=r.candidates.map(function(it){return card(it,true);}).join("");
   }
   if(r.product){
     var p=r.product;
-    h+='<div class="bc-raw"><div class="src">מה שהמאגר החזיר · '+esc(r.source)+
-      ' · ברקוד <span dir="ltr">'+esc(ean)+'</span></div>';
+    h+='<div class="bc-raw"><div class="src">'+t("dbReturned")+' · '+esc(r.source)+
+      ' · '+t("barcodeWord")+' <span dir="ltr">'+esc(ean)+'</span></div>';
     if(p.name||p.brand){
       h+='<div class="flex">';
-      if(p.image) h+='<img src="'+esc(p.image)+'" alt="'+esc(p.name||"תמונת המוצר מהמאגר")+
+      if(p.image) h+='<img src="'+esc(p.image)+'" alt="'+esc(p.name||t("dbImgAlt"))+
         '" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
       h+='<div><div class="rname">'+esc(p.name||"—")+'</div><div class="rmeta">';
-      if(p.brand) h+='מותג: <span class="lat">'+esc(p.brand)+'</span><br>';
-      if(p.quantity) h+='כמות: <span class="lat">'+esc(p.quantity)+'</span><br>';
-      if(p.countries) h+='מדינות: <span class="lat">'+esc(p.countries)+'</span>';
+      if(p.brand) h+=t("brand")+' <span class="lat">'+esc(p.brand)+'</span><br>';
+      if(p.quantity) h+=t("quantity")+' <span class="lat">'+esc(p.quantity)+'</span><br>';
+      if(p.countries) h+=t("countries")+' <span class="lat">'+esc(p.countries)+'</span>';
       h+='</div></div></div>';
     }else{
-      h+='<p>המאגר לא החזיר שם מוצר לברקוד הזה.</p>';
+      h+='<p>'+t("dbNoName")+'</p>';
     }
     h+='</div>';
   }else if(r.verdict!=="error"){
-    h+='<div class="bc-raw"><div class="src">ברקוד <span dir="ltr">'+esc(ean)+'</span></div>'+
-      '<p>המאגר לא החזיר שם מוצר לברקוד הזה.</p></div>';
+    h+='<div class="bc-raw"><div class="src">'+t("barcodeWord")+' <span dir="ltr">'+esc(ean)+'</span></div>'+
+      '<p>'+t("dbNoName")+'</p></div>';
   }
-  h+='<button type="button" class="bc-scan" id="bcAgain">סרקו מוצר נוסף</button>';
+  h+='<button type="button" class="bc-scan" id="bcAgain">'+t("bcNext")+'</button>';
   bcEls.result.innerHTML=h;
   var again=document.getElementById("bcAgain");
   if(again) again.addEventListener("click",function(){
@@ -1040,7 +1085,7 @@ function bcRenderResult(ean,r){
     bcShowTab(false);
     qEl.focus();
   });
-  bcEls.result.scrollIntoView({behavior:"smooth",block:"start"});
+  if(!noScroll) bcEls.result.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function bcRunLookup(ean){
   if(bcBusy) return;
@@ -1061,7 +1106,7 @@ function bcRunLookup(ean){
 bcEls.check.addEventListener("click",function(){
   var clean=bcEls.ean.value.replace(/\D/g,"");
   if(!/^\d{8,14}$/.test(clean)){
-    bcEls.manualErr.textContent="הקלידו ברקוד של 8 עד 14 ספרות.";
+    bcEls.manualErr.textContent=t("eanInvalid");
     bcEls.manualErr.hidden=false;
     return;
   }
@@ -1074,7 +1119,78 @@ bcEls.ean.addEventListener("keydown",function(e){
   if(e.key==="Enter") bcEls.check.click();
 });
 
-runSearch();
+
+/* ---------- apply language to the whole page ---------- */
+function setText(id,key){ var el=document.getElementById(id); if(el) el.textContent=t(key); }
+function setHtml(id,key){ var el=document.getElementById(id); if(el) el.innerHTML=t(key); }
+function applyLang(lang,updateUrl){
+  LANG=lang;
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=(LANG==="he"?"rtl":"ltr");
+  document.title=t("title");
+  var md=document.querySelector('meta[name="description"]');
+  if(md) md.setAttribute("content",t("metaDesc"));
+  var ogt=document.querySelector('meta[property="og:title"]');
+  if(ogt) ogt.setAttribute("content",t("title"));
+  var ogd=document.querySelector('meta[property="og:description"]');
+  if(ogd) ogd.setAttribute("content",t("ogDesc"));
+  var ogl=document.querySelector('meta[property="og:locale"]');
+  if(ogl) ogl.setAttribute("content",LANG==="he"?"he_IL":(LANG==="pl"?"pl_PL":"en_US"));
+  setText("homeText","home");
+  setText("heroTitle","heroTitle");
+  setHtml("heroSub","heroSub");
+  setHtml("chip1","chip1"); setText("chip2","chip2"); setText("chip3","chip3");
+  setHtml("clarify1","clarify1"); setHtml("clarify2","clarify2");
+  document.getElementById("tabsBar").setAttribute("aria-label",t("tabsLabel"));
+  setText("tabSearchText","tabSearch"); setText("tabBarcodeText","tabBarcode");
+  setHtml("bcNote","bcNote");
+  bcEls.status.textContent=bcPaused?t("bcRead"):t("bcAim");
+  setText("bcScanText","bcScan");
+  bcEls.next.textContent=t("bcNext");
+  bcEls.torch.textContent=bcTorchOn?t("torchOff"):t("torch");
+  bcEls.stop.textContent=t("stop");
+  setText("bcManualLabel","bcManual");
+  bcEls.check.textContent=t("bcCheck");
+  bcEls.loading.textContent=t("bcLoading");
+  bcEls.camErr.hidden=true; bcEls.manualErr.hidden=true;
+  qEl.placeholder=t("searchPlaceholder");
+  clearBtn.setAttribute("aria-label",t("clearLabel"));
+  setHtml("searchHint","hint");
+  setText("examplesLabel","examples");
+  setText("exHoney","exHoney"); setText("exChoc","exChoc");
+  catSel.setAttribute("aria-label",t("catLabel"));
+  document.getElementById("segBar").setAttribute("aria-label",t("segLabel"));
+  setText("segAll","all"); setText("segP","pareve"); setText("segD","dairy");
+  setText("rulesTitle","rulesTitle");
+  var lis=document.querySelectorAll(".rules li"), rules=t("rules");
+  for(var i=0;i<lis.length&&i<rules.length;i++) lis[i].innerHTML=rules[i];
+  setHtml("srcLine","src");
+  var lb=document.getElementById("lightbox");
+  lb.setAttribute("aria-label",t("lbLabel"));
+  document.getElementById("lbCloseTop").setAttribute("aria-label",t("lbBack"));
+  setText("lbBackText","lbBack");
+  document.getElementById("lbOut").setAttribute("aria-label",t("lbOut"));
+  document.getElementById("lbIn").setAttribute("aria-label",t("lbIn"));
+  document.getElementById("lbClose").setAttribute("aria-label",t("lbClose"));
+  document.querySelectorAll(".lang-switch button").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-lang")===LANG?"true":"false");
+  });
+  try{ localStorage.setItem("kosher-lang",LANG); }catch(e){}
+  if(updateUrl){
+    try{
+      var url=new URL(location.href);
+      url.searchParams.set("lang",LANG);
+      history.replaceState(null,"",url.toString());
+    }catch(e){}
+  }
+  buildCatOptions();
+  runSearch();
+  if(lastBc&&bcEls.result.innerHTML) bcRenderResult(lastBc.ean,lastBc.r,true);
+}
+document.querySelectorAll(".lang-switch button").forEach(function(b){
+  b.addEventListener("click",function(){ applyLang(b.getAttribute("data-lang"),true); });
+});
+applyLang(LANG,false);
 </script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "a6c903e6983e46b7aa5aaa3a98144b1d"}'></script><!-- End Cloudflare Web Analytics --></body>
 </html>
